@@ -1,0 +1,17 @@
+# Minimal GNOME with the on-screen keyboard (built into GNOME Shell) and Firefox
+gdm
+gnome-shell
+gnome-session-wayland-session
+gnome-control-center
+gnome-initial-setup
+gnome-keyring
+gnome-bluetooth
+gnome-text-editor
+nautilus
+ptyxis
+xdg-desktop-portal-gnome
+xdg-user-dirs-gtk
+glib-networking
+tuned-ppd
+upower
+firefox

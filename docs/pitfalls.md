@@ -39,15 +39,15 @@ Each entry says what happened, why, and what to do. The details are in the linke
 
 - **Wait on events, not sleeps:** use `adb wait-for-device`, boot-completed properties, or files such as `/run/display.done`.
 - **A tool that packs images must wait for the build to finish.** A stale binary was packed once because the build was still running.
-- **Overloading the shared workstation took it down once.** Keep concurrent heavy jobs low and use `nice`.
+- **Overloading a shared build host took it down once.** Keep concurrent heavy jobs low and use `nice`.
 - **Keep changes reproducible:** every kernel change that stays goes through source and a compiled build, never a hand-patched binary.
 
 ## Privacy and licensing
 
 The following are never committed, to any repository:
 
-- serial numbers, Wi-Fi SSIDs and BSSIDs, Wi-Fi passwords, Bluetooth addresses, camera serials, relay tokens, the device PIN;
+- serial numbers, Wi-Fi SSIDs and BSSIDs, Wi-Fi passwords, Bluetooth addresses, camera serials, remote-access tokens, the device PIN;
 - vendor firmware (ADSP, Venus, NPU, Wi-Fi, touch, amplifier `.cnt`, CamX), and ramdisks or images that contain it.
 
-Extract these from the owner's own partitions at build or run time.
+Extract these from your own tablet's partitions at build or run time.
 The XNU image linked with Apple's corecrypto is not published.

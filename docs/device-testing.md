@@ -2,13 +2,9 @@
 
 ## Access
 
-- **Termux relay**: commands run on the tablet as Termux, with root through `su -c`. The relay drops for about 30–60 s after every Android boot, and dies if Android's framework restarts.
-- **adb over USB** from the workstation. If the workstation's adb lacks USB permission ("not in plugdev group"), run a separate root adb server on another port:
-  ```sh
-  sudo env ANDROID_ADB_SERVER_PORT=5038 HOME=/root adb -s <serial> …
-  ```
-  `adb shell su` is denied by Magisk policy; use the relay for root.
-- **USB CDC-ACM root shell** (`ttyGS0`) from the devboot initramfs while a test image runs.
+- **adb over USB** from Android. If your user's adb reports "no permissions" for the device, add a udev rule for the USB ID (the usual Android rule set) rather than running adb as root. If you must use root adb, start it on a separate port so it doesn't fight your user's server: `sudo env ANDROID_ADB_SERVER_PORT=5038 HOME=/root adb …`.
+- **Root on Android** (Magisk): `adb shell su -c …` works once the shell user is allowed in Magisk's superuser list. A terminal app with root works too.
+- **USB serial root shell** (CDC-ACM, `ttyGS0` on the tablet, `/dev/ttyACM*` on the host) from the devboot initramfs while a test image runs.
 
 ## Rules for flashing
 
@@ -21,16 +17,16 @@ Every flash follows the same steps:
 4. Read back the image length and compare the sha256.
 5. Check that the AVB footer (`AVBf`) at the end is intact.
 
-Keep the stock `recovery_a` backup on the device and in the archive. Restore it only when asked.
+Keep the stock `recovery_a` backup in two places, on and off the device.
 
 ## Getting in and out
 
-- **Into the test image:** run `rb-recovery` (a root helper in `/data/local/tmp`) from Android. The boot menu in `recovery_a` then takes over.
+- **Into the test image:** `adb reboot recovery` (or `reboot recovery` as root). The boot menu in `recovery_a` then takes over.
 - **Force reboot:** Power + Volume Down, held for about 12 s.
 - **Fastboot:** Power + Volume Up.
 - **Waiting for the device:** use `adb wait-for-device` and `getprop sys.boot_completed`, not fixed sleeps.
 
-## Collecting evidence without the owner
+## Collecting evidence without someone at the device
 
 - The devboot `init` copies `/run/*.log` and `dmesg` to the card's `logs/` directory periodically and before every reboot choice. Read them back from Android afterwards.
 - Logs from the card contain the bootloader cmdline, and with it the serial number. Keep raw dmesg on the card. Commit only filtered excerpts.
@@ -38,7 +34,7 @@ Keep the stock `recovery_a` backup on the device and in the archive. Restore it 
 ## Safety while testing
 
 - Speakers: low volume and short tones only. Flash LED: lowest current first.
-- Warn the owner before display experiments; flashes and black screens are disruptive.
+- Warn whoever is using the tablet before display experiments; flashes and black screens are disruptive.
 - Never write SoC registers through `/dev/mem`. Never fill the tablet's `/tmp`.
 - Stop only the processes you started, by PID.
-- Wiping or repartitioning the SD card needs the owner's explicit yes.
+- Wiping or repartitioning the SD card destroys whatever Android keeps there (adopted storage, apps moved to the card): move or archive it first.

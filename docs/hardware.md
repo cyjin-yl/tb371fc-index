@@ -1,6 +1,6 @@
 # TB371FC hardware
 
-These facts hold for every kernel and OS. They come from the owner's stock Android (live DT, sysfs, dumpsys), the stock device tree, and on-device Linux runs.
+These facts hold for every kernel and OS. They come from a stock TB371FC's Android (live DT, sysfs, dumpsys), the stock device tree, and on-device Linux runs.
 The detailed per-subsystem records live in the [TB371FC-6.12 hardware matrix](https://github.com/cyjin-yl/TB371FC-6.12/blob/main/docs/HARDWARE_MATRIX.md) and its `docs/research/` notes.
 
 | Block | Part / wiring | Linux driver (6.12 line) | Notes |

@@ -1,0 +1,29 @@
+name: rootfs-fedora
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['rootfs/fedora/**', '.github/workflows/rootfs-fedora.yml']
+jobs:
+  build:
+    # native arm64: no emulation, about as fast as a desktop
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch the hardware overlay at its pinned commit
+        run: |
+          read -r repo sha < <(grep -v '^#' rootfs/fedora/OVERLAY_PIN)
+          git init -q overlay-src
+          git -C overlay-src fetch -q --depth 1 "$repo" "$sha"
+          git -C overlay-src checkout -q FETCH_HEAD -- rootfs/peripherals-overlay
+      - name: Build in Fedora 45
+        run: |
+          docker run --rm -v "$PWD:/w" -w /w registry.fedoraproject.org/fedora:45 bash -c '
+            dnf5 -y -q install btrfs-progs zstd findutils &&
+            rootfs/fedora/build.sh overlay-src/rootfs/peripherals-overlay out'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fedora-45-tb371fc
+          path: out/
+          compression-level: 0

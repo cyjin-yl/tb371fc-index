@@ -1,0 +1,39 @@
+# Fedora 45 base for the TB371FC card. No kernel: the boot menu's kernel and
+# modules are lent to the root at boot (see ../README.md).
+@core
+sudo
+btrfs-progs
+exfatprogs
+dosfstools
+e2fsprogs
+NetworkManager-wifi
+NetworkManager-bluetooth
+bluez
+chrony
+openssh-server
+# firmware: stock packages; the device's own files come from the initramfs and modem_a
+linux-firmware
+atheros-firmware
+qcom-firmware
+# Qualcomm remote processors (ADSP services, Wi-Fi board data)
+qrtr
+pd-mapper
+tqftpserv
+# audio
+alsa-ucm
+alsa-utils
+pipewire
+pipewire-alsa
+pipewire-pulseaudio
+wireplumber
+# sensors, GPU, media
+iio-sensor-proxy
+mesa-dri-drivers
+mesa-vulkan-drivers
+gstreamer1-plugins-good
+libcamera
+libcamera-tools
+pipewire-plugin-libcamera
+glibc-langpack-en
+glibc-langpack-zh
+google-noto-sans-cjk-vf-fonts
