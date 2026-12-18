@@ -53,6 +53,13 @@ Each entry says what happened, why, and what to do. The details are in the linke
 - **Card systems get their modules only from the ramdisk.** Pack all of them (`ALL_MODULES=1`, about 18 MB compressed) for a general-purpose root; the curated set lacks btrfs, and the root can't mount.
 - **A tool that packs images must wait for the build to finish.** A stale binary was packed once because the build was still running.
 - **Overloading a shared build host took it down once.** Keep concurrent heavy jobs low and use `nice`.
+- **Porting a patch series to a newer kernel: check statically before you build.**
+  - `patch` applies hunks with fuzz, and a fuzzed hunk can land inside the wrong function. In the 6.12 → 7.3 import, five did, and some would have compiled.
+  - A full build also shows only a few errors per run.
+  - Run two checks first; tb371fc-mainline has both tools:
+    - `tools/hunkcheck.py`: for each function or struct, checks that every line the series adds is still in that same function or struct.
+    - `tools/syncheck.sh`: runs `-fsyntax-only` with the kernel's own compiler command over every touched file, in parallel.
+  - Together they found every porting problem in that import in one pass.
 - **Keep changes reproducible:** every kernel change that stays goes through source and a compiled build, never a hand-patched binary.
 
 ## Privacy and licensing
