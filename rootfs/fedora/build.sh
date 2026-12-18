@@ -49,6 +49,8 @@ printf '\n# TB371FC: the kernel comes from the boot menu (recovery_a)\nexcludepk
 # directory symlinks instead of replacing them
 merge() { tar -C "$1" -cf - . | tar -C "$root" -xf - --keep-directory-symlink --no-same-owner; }
 merge "$overlay"
+# distribution-independent pieces of this folder (boot report)
+merge "$here/../common"
 # the overlay's Firefox defaults are written for Debian's firefox-esr path
 if [ -d "$root/usr/lib/firefox-esr" ]; then
 	mkdir -p "$root/usr/lib64/firefox/browser/defaults/preferences"

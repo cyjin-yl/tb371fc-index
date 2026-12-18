@@ -1,0 +1,13 @@
+[Unit]
+Description=TB371FC boot report on the card (and unattended-test return)
+After=graphical.target
+ConditionPathIsDirectory=/mnt/sd/tb371fc-linux
+
+[Service]
+Type=oneshot
+# let the desktop settle before taking the report
+ExecStartPre=/bin/sleep 90
+ExecStart=/usr/local/sbin/tb-bootreport
+
+[Install]
+WantedBy=graphical.target

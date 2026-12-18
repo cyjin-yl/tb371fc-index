@@ -50,6 +50,12 @@ The root is configured with: no kernel package, and dnf told never to install on
 
 `build.sh OVERLAY OUT LOCAL_DIR` copies `LOCAL_DIR` over the root last, for things that must not be in a public image: your SSH key, a Wi-Fi profile, firmware extracted from your tablet. Don't publish an image built with it.
 
+## Boot reports and unattended tests
+
+`common/` holds what every system built here gets. `tb-bootreport.service` writes a short report 90 s after the desktop starts to the card's exFAT partition, `tb371fc-linux/logs/boot-<os>-<time>.txt`: failed units, sessions, display and input devices, network, sound cards, remote processors and the boot's warnings. The kernel log goes to `logs/dmesg-last.txt`. It contains the bootloader's command line, which includes device identifiers, so it stays on the card. Android can read both files.
+
+For a test boot without anyone at the tablet, create `tb371fc-linux/autotest` and set `tb371fc-linux/bootmenu.once` to the entry id (`fedora`). The menu starts Fedora once. The report deletes `autotest` and reboots, and the tablet goes back to Android.
+
 ## Installing on a card
 
 `install-card.sh DEVICE OUT` erases the card, creates the two partitions (8 GiB exFAT `tb371fc-card`, the rest btrfs `fedora-root`), writes the image, grows it to the partition and puts the entry in place. Run it on any Linux with the card in a USB reader, or on Linux running on the tablet (the card is then `/dev/mmcblk0`).

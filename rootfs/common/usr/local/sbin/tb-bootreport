@@ -1,0 +1,29 @@
+#!/bin/sh
+# Leave a boot report on the card's exFAT partition, where Android and any other
+# system can read it. If tb371fc-linux/autotest exists, delete it and reboot
+# afterwards: unattended test boots then return to Android on their own.
+d=/mnt/sd/tb371fc-linux
+[ -d "$d" ] || exit 0
+mkdir -p "$d/logs"
+f="$d/logs/boot-$(. /etc/os-release; echo "$ID-$VERSION_ID")-$(date -u +%Y%m%dT%H%M%SZ).txt"
+{
+	echo "== kernel";          uname -r
+	echo "== state";           systemctl is-system-running
+	echo "== failed units";    systemctl --failed --no-legend
+	echo "== sessions";        loginctl list-sessions --no-legend
+	echo "== display manager"; systemctl is-active gdm 2>/dev/null
+	echo "== drm";             ls /sys/class/drm
+	echo "== input";           grep -h '^N:' /proc/bus/input/devices
+	echo "== network";         nmcli -t device 2>/dev/null
+	echo "== audio";           cat /proc/asound/cards
+	echo "== remoteprocs";     cat /sys/class/remoteproc/*/state 2>/dev/null
+	echo "== warnings";        journalctl -b -p warning --no-pager | tail -400
+} > "$f" 2>&1
+# the kernel log includes the bootloader's command line and device identifiers:
+# it stays on the card, overwritten each boot
+dmesg > "$d/logs/dmesg-last.txt" 2>&1
+sync
+if [ -e "$d/autotest" ]; then
+	rm -f "$d/autotest"; sync
+	systemctl reboot
+fi
