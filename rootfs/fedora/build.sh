@@ -45,7 +45,10 @@ grep -oP '(?<=No match for argument: )\S+' "$stage/dnf.log" | sort -u > "$stage/
 printf '\n# TB371FC: the kernel comes from the boot menu (recovery_a)\nexcludepkgs=%s\n' "$exclude" >> "$root/etc/dnf/dnf.conf"
 
 # --- hardware overlay -------------------------------------------------------
-cp -a "$overlay/." "$root/"
+# Fedora merged sbin into bin (/usr/local/sbin is a symlink): merge through
+# directory symlinks instead of replacing them
+merge() { tar -C "$1" -cf - . | tar -C "$root" -xf - --keep-directory-symlink --no-same-owner; }
+merge "$overlay"
 # the overlay's Firefox defaults are written for Debian's firefox-esr path
 if [ -d "$root/usr/lib/firefox-esr" ]; then
 	mkdir -p "$root/usr/lib64/firefox/browser/defaults/preferences"
@@ -75,7 +78,9 @@ done
 systemctl --root="$root" set-default graphical.target
 systemctl --root="$root" disable sshd 2>/dev/null || true   # opt in with LOCAL_DIR
 
-[ -z "$local_dir" ] || cp -a "$local_dir/." "$root/"
+[ -z "$local_dir" ] || merge "$local_dir"
+# the overlay adds hwdb entries (pen, keyboard cover)
+systemd-hwdb --root="$root" update
 
 rpm --root="$root" -qa --qf '%{NAME}-%{VERSION}-%{RELEASE}.%{ARCH}\n' | sort > "$stage/packages.txt"
 dnf5 --installroot="$root" --use-host-config --releasever="$releasever" clean all >/dev/null
