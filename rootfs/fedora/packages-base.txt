@@ -1,6 +1,12 @@
 # Fedora 45 base for the TB371FC card. No kernel: the boot menu's kernel and
 # modules are lent to the root at boot (see ../README.md).
 @core
+# The build skips weak dependencies (install_weak_deps=False), so anything a
+# package only Recommends is listed here explicitly. pam_systemd: without it
+# PAM skips the module silently (`-session optional pam_systemd.so`), no logind
+# session or user bus is created, and GDM's greeter fails ("Unable to run
+# session message bus").
+systemd-pam
 sudo
 btrfs-progs
 exfatprogs

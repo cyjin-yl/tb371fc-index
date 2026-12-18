@@ -47,6 +47,7 @@ Each entry says what happened, why, and what to do. The details are in the linke
 - **A plain `fedora` container has no systemd.** Run `systemctl enable` and `systemd-hwdb update` inside the new root with `chroot`. `hwdb.bin` can't be written in a container ("Function not implemented"), and `systemd-hwdb-update.service` builds it on first boot.
 - **No `pd-mapper` daemon.** The kernel has the protection-domain mapper (`CONFIG_QCOM_PD_MAPPER`, since 6.11). Fedora 45 doesn't package the daemon.
 - **Fedora compresses `linux-firmware`** (`.xz`). The kernel needs `CONFIG_FW_LOADER_COMPRESS_XZ` (and `_ZSTD`), or it finds none of it.
+- **Building without weak dependencies drops `systemd-pam`, and GDM shows only a black screen.** Fedora's `system-auth` loads `pam_systemd` with a leading `-` (skip if missing), so nothing fails at login. The greeter gets no logind session and no user D-Bus: the journal shows `gdm-wayland-session: Unable to run session message bus` six times, then GDM gives up. A sign: the audit line `grantors=` for `gdm-launch-environment` has no `pam_systemd`. List recommended packages explicitly (`packages-base.txt`); `build.sh` now checks for `pam_systemd.so`.
 - **The kernels are built without SELinux.** Fedora's root is configured with `SELINUX=disabled`; relabelling isn't needed.
 - **GitHub refuses empty release assets** (HTTP 400 "Bad Content-Length"). Delete empty files before uploading.
 

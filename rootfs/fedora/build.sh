@@ -41,6 +41,12 @@ dnf5 -y --installroot="$root" --use-host-config --releasever="$releasever" \
 	--exclude="$exclude" install "${pkgs[@]}" 2>&1 | tee "$stage/dnf.log"
 grep -oP '(?<=No match for argument: )\S+' "$stage/dnf.log" | sort -u > "$stage/missing.txt" || true
 
+# Weak dependencies are skipped, so a package that is only recommended can go
+# missing without an error. These files must exist for a graphical login.
+for f in usr/lib64/security/pam_systemd.so usr/lib/systemd/user/dbus.socket usr/libexec/gdm-wayland-session; do
+	[ -e "$root/$f" ] || { echo "root lacks /$f (a weak dependency? list its package in packages-*.txt)" >&2; exit 1; }
+done
+
 # keep dnf from ever pulling a kernel into this root
 printf '\n# TB371FC: the kernel comes from the boot menu (recovery_a)\nexcludepkgs=%s\n' "$exclude" >> "$root/etc/dnf/dnf.conf"
 
