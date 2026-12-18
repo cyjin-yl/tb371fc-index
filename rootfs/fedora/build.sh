@@ -3,7 +3,7 @@
 #
 #   build.sh OVERLAY_DIR OUT_DIR [LOCAL_DIR]
 #
-# Runs as root inside a Fedora 45 aarch64 environment: an aarch64 machine, a
+# Runs as root (it uses chroot) inside a Fedora 45 aarch64 environment: an aarch64 machine, a
 # `fedora:45` container on one, or the same container under qemu-user on x86_64.
 # OVERLAY_DIR is the shared hardware overlay (see OVERLAY_PIN). LOCAL_DIR, if
 # given, is copied over the root last: put your own additions there (SSH keys,
@@ -73,14 +73,14 @@ for u in "$root"/etc/systemd/system/tb-*.service; do
 done
 for u in "${enable[@]}"; do
 	[ -e "$root/usr/lib/systemd/system/${u%.service}.service" ] || [ -e "$root/etc/systemd/system/${u%.service}.service" ] || { echo "skip $u (not installed)"; continue; }
-	systemctl --root="$root" enable "$u"
+	chroot "$root" systemctl enable "$u"
 done
-systemctl --root="$root" set-default graphical.target
-systemctl --root="$root" disable sshd 2>/dev/null || true   # opt in with LOCAL_DIR
+chroot "$root" systemctl set-default graphical.target
+chroot "$root" systemctl disable sshd 2>/dev/null || true   # opt in with LOCAL_DIR
 
 [ -z "$local_dir" ] || merge "$local_dir"
 # the overlay adds hwdb entries (pen, keyboard cover)
-systemd-hwdb --root="$root" update
+chroot "$root" systemd-hwdb update
 
 rpm --root="$root" -qa --qf '%{NAME}-%{VERSION}-%{RELEASE}.%{ARCH}\n' | sort > "$stage/packages.txt"
 dnf5 --installroot="$root" --use-host-config --releasever="$releasever" clean all >/dev/null
