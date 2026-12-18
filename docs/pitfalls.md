@@ -35,6 +35,15 @@ Each entry says what happened, why, and what to do. The details are in the linke
 
 (All in `docs/research/sd-adopted-storage-and-tee-keys-20261218.md`.)
 
+## Root filesystems
+
+- **Fedora merged `/usr/sbin` and `/usr/local/sbin` into `bin`** (they are symlinks). Copying an overlay that has a real `usr/local/sbin` directory with `cp -a` fails ("cannot overwrite non-directory"). Merge with `tar … --keep-directory-symlink`.
+- **A plain `fedora` container has no systemd.** Run `systemctl enable` and `systemd-hwdb update` inside the new root with `chroot`. `hwdb.bin` can't be written in a container ("Function not implemented"), and `systemd-hwdb-update.service` builds it on first boot.
+- **No `pd-mapper` daemon.** The kernel has the protection-domain mapper (`CONFIG_QCOM_PD_MAPPER`, since 6.11). Fedora 45 doesn't package the daemon.
+- **Fedora compresses `linux-firmware`** (`.xz`). The kernel needs `CONFIG_FW_LOADER_COMPRESS_XZ` (and `_ZSTD`), or it finds none of it.
+- **The kernels are built without SELinux.** Fedora's root is configured with `SELINUX=disabled`; relabelling isn't needed.
+- **GitHub refuses empty release assets** (HTTP 400 "Bad Content-Length"). Delete empty files before uploading.
+
 ## Workflow
 
 - **Wait on events, not sleeps:** use `adb wait-for-device`, boot-completed properties, or files such as `/run/display.done`.
