@@ -37,6 +37,10 @@ Each entry says what happened, why, and what to do. The details are in the linke
 
 - **Streaming root-only data off the tablet: `adb exec-out su -c 'tar …'` manages about 6 MB/s**, because Magisk relays the root shell's output. Pipe it into `toybox nc -l -p PORT` on the device and read it through `adb forward tcp:PORT tcp:PORT` on the computer (`ncat --recv-only`): about 35 MB/s over the same USB link. On the computer, check a tar stream with `tar -t`. It fails on a truncated archive.
 
+- **Files written to the card from Android can vanish at reboot.** The tablet's Android mounts exFAT with a legacy vendor driver (`[EXFAT]` in dmesg). It writes directory changes to the card only when the *last* mount of the partition goes away; `sync` doesn't flush them. vold keeps its own mount of the card (`/mnt/media_rw/…`), so a file written through a second mount stays in the cache, and the reboot drops it. A boot entry written this way was missing at the next boot. Release vold's mount first (`sm unmount public:179,1`), mount, write, unmount, `echo 3 > /proc/sys/vm/drop_caches`, then mount again and check the files are there.
+- **`adb exec-in … dd of=/dev/block/…` can lose the last short block.** Writing an image this way left the final 1 MiB unwritten. Read back and compare; rewrite the tail from a file pushed to the device (`dd … seek=`).
+- **toybox `grep` doesn't find `AVBf` in binary data.** Check the AVB footer with `tail -c 64 PART | head -c 4`.
+
 ## Root filesystems
 
 - **Fedora merged `/usr/sbin` and `/usr/local/sbin` into `bin`** (they are symlinks). Copying an overlay that has a real `usr/local/sbin` directory with `cp -a` fails ("cannot overwrite non-directory"). Merge with `tar … --keep-directory-symlink`.
@@ -48,6 +52,8 @@ Each entry says what happened, why, and what to do. The details are in the linke
 
 ## Workflow
 
+- **An unattended test passes only on a report from the booted system.** A script that waited for the tablet to come back to Android reported success while the boot menu had fallen back to Android. Require the system's own report file (`logs/boot-*.txt` on the card).
+- **One test owns the tablet at a time.** Two queued unattended tests (a Fedora boot and a kernel test) both flash `recovery_a` and reboot; take an exclusive lock (`flock`) before either touches the device.
 - **Wait on events, not sleeps:** use `adb wait-for-device`, boot-completed properties, or files such as `/run/display.done`.
 - **A host crash mid-build leaves truncated `.cmd` files** that stop a later build with `unterminated call to function 'wildcard'`. Move aside every build output written in the minute before the crash (`find -newermt … ! -newermt …`) and rebuild: make regenerates them.
 - **Card systems get their modules only from the ramdisk.** Pack all of them (`ALL_MODULES=1`, about 18 MB compressed) for a general-purpose root; the curated set lacks btrfs, and the root can't mount.

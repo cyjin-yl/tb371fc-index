@@ -56,6 +56,8 @@ The root is configured with: no kernel package, and dnf told never to install on
 
 For a test boot without anyone at the tablet, create `tb371fc-linux/autotest` and set `tb371fc-linux/bootmenu.once` to the entry id (`fedora`). The menu starts Fedora once. The report deletes `autotest` and reboots, and the tablet goes back to Android.
 
+To debug a boot without changing the root, put files under `tb371fc-linux/run/` on the card. The boot menu (from r52) copies them into `/run` and hands `/run` to the system, so systemd reads drop-ins from `run/systemd/system/` for as long as they stay on the card. For example, `run/systemd/system/tb-bootreport.service.d/journal.conf` with `ExecStartPre=-/bin/sh -c "journalctl -b --no-pager > /mnt/sd/tb371fc-linux/logs/journal-last.txt"` keeps the whole journal next to the report. The journal holds the bootloader's command line with device identifiers, so it stays on the card like `dmesg-last.txt`.
+
 ## Installing on a card
 
 `install-card.sh DEVICE OUT` erases the card, creates the two partitions (8 GiB exFAT `tb371fc-card`, the rest btrfs `fedora-root`), writes the image, grows it to the partition and puts the entry in place. Run it on any Linux with the card in a USB reader, or on Linux running on the tablet (the card is then `/dev/mmcblk0`).
