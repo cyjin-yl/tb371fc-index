@@ -72,12 +72,6 @@ PARTLABEL=fedora-root  /  btrfs  subvol=root,noatime,compress=zstd:1,x-systemd.g
 F
 mkdir -p "$root/mnt/sd"
 echo tb371fc > "$root/etc/hostname"
-# Mutter's atomic commits with framebuffer modifiers fail on the TB371FC msm
-# driver with E2BIG ("Page flip failed: drmModeAtomicCommit: Argument list too
-# long"), and GDM stays black. Until the kernel accepts them, mutter uses
-# implicit modifiers (Weston needs WESTON_DISABLE_GBM_MODIFIERS=1 likewise).
-grep -q '^MUTTER_DEBUG_USE_KMS_MODIFIERS=' "$root/etc/environment" 2>/dev/null ||
-	echo 'MUTTER_DEBUG_USE_KMS_MODIFIERS=0' >> "$root/etc/environment"
 # the TB371FC kernels are built without SELinux
 sed -i 's/^SELINUX=.*/SELINUX=disabled/' "$root/etc/selinux/config" 2>/dev/null || true
 
