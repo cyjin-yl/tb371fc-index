@@ -1,0 +1,53 @@
+# Pitfalls
+
+Each entry says what happened, why, and what to do. The details are in the linked notes, which are in TB371FC-6.12 unless another repository is named.
+
+## Display
+
+- **The first msm modeset leaves the panel black with the backlight on.** The cure is an fbdev blank/unblank cycle about 2 s after the msm driver binds. The devboot `init` does this, then touches `/run/display.done`; anything that takes KMS must wait for that file. Doing our own quick KMS off/on instead left the panel black. (`docs/research/direct-abl-boot-20261216.md`)
+- **msm's fbdev (`msmdrmfb`) cannot be mmapped** ("Framebuffer is not in virtual address space"). Draw through KMS dumb buffers, or through `simplefb` before msm loads. msm takes over `fb0` from simplefb about 2.5 s into boot.
+- **Changing the refresh rate or resolution must not flash.** Android switches seamlessly. A full modeset flashes, and on the 6.12 port it also broke touch and pen until the panel followed the new timing. The fix is the seamless refresh path with stock timings (`0035`, `0038` patches; `docs/research/gnome-display-r36-20261216.md`).
+- **Garbled screen after timing changes** came from DSC and timing state that did not match the panel. The fix was to compare against Android's dumped timings for every mode, not guess.
+
+## Touch and pen
+
+- **Touch and pen must follow the panel** (DT `panel = <&panel>`, the panel-follower link). Otherwise they die after a blank, screen off or suspend, and stay dead until a reload. (`0036` patch)
+- **Pen reporting depends on the refresh rate.** Android keeps the pen working at every rate, so the kernel handles the rate/pen interplay. A user-space daemon reacting late made the pen stop until much later; that state machine belongs in the kernel. (`0037`, `0038`; `docs/research/nt36523-pen-protocol-20261216.md`)
+- **Touch calibration matrix**: one `LIBINPUT_CALIBRATION_MATRIX` udev rule (`rootfs/peripherals-overlay/etc/udev/rules.d/90-tb371fc-touch.rules`). The boot menu reuses the same file instead of copying numbers.
+
+## Power, keys, lid
+
+- **By default the power key shut the system down.** Map it to suspend and screen-off as Android does. (`docs/research/gnome-power-button-20261217`)
+- **"Charging" flickered in GNOME** while the battery charged. The gauge's discharge flag follows the momentary current. Take the charge state from the charger instead (`0041`).
+- **There is no lid switch event.** The keyboard cover's magnet is seen through the hall/proximity sensors, which sit behind the ADSP sensor hub.
+
+## Boot images and `recovery_a`
+
+- **The last 64 bytes of `recovery_a` are the AVB footer** (in the last 4 KiB block). Persistent settings go in the block before it (`size − 8192`), and only if that block is empty or already ours (magic + CRC).
+- **The bootloader appends `androidboot.serialno`** and other identifiers to the cmdline. Never commit `/proc/cmdline`, raw dmesg or a cmdline read back from the device.
+- **Images that bundle the stock recovery or its DTB are device-local** (they carry the serial).
+
+## Android storage (before giving the SD card to Linux)
+
+- **Adopted SD storage cannot be read from Linux.** It is dm-crypt plus fscrypt v2 with hardware-wrapped keys bound to the TEE and the lock-screen credential. Export data from the running, unlocked Android.
+- **Many package operations together on the SD card hang the framework.** Uninstalls and moves, combined with a large copy, saturated the card. installd blocked, system_server was restarted by the watchdog, and afterwards the adopted volume showed `unmountable`, because the old dm mapping was still held. A clean reboot fixes it. Run one package operation at a time, from a host over adb.
+- **`pm move-package` fails with "Move only supported for modern cluster style installs"** when the app's code dir has no `oat/`. Create an empty `oat` dir (owner `system:install`, mode 771, context `apk_data_file`) and retry.
+
+(All in `docs/research/sd-adopted-storage-and-tee-keys-20261218.md`.)
+
+## Workflow
+
+- **Wait on events, not sleeps:** use `adb wait-for-device`, boot-completed properties, or files such as `/run/display.done`.
+- **A tool that packs images must wait for the build to finish.** A stale binary was packed once because the build was still running.
+- **Overloading the shared workstation took it down once.** Keep concurrent heavy jobs low and use `nice`.
+- **Keep changes reproducible:** every kernel change that stays goes through source and a compiled build, never a hand-patched binary.
+
+## Privacy and licensing
+
+The following are never committed, to any repository:
+
+- serial numbers, Wi-Fi SSIDs and BSSIDs, Wi-Fi passwords, Bluetooth addresses, camera serials, relay tokens, the device PIN;
+- vendor firmware (ADSP, Venus, NPU, Wi-Fi, touch, amplifier `.cnt`, CamX), and ramdisks or images that contain it.
+
+Extract these from the owner's own partitions at build or run time.
+The XNU image linked with Apple's corecrypto is not published.
