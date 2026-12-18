@@ -37,5 +37,6 @@ jobs:
           tag=fedora-45-latest
           gh release view $tag >/dev/null 2>&1 ||
             gh release create $tag --title "Fedora 45 root for the TB371FC boot menu" --notes "Built by the rootfs-fedora workflow from main. See rootfs/README.md." --prerelease
+          find out -type f -empty -delete   # GitHub refuses empty assets
           gh release upload $tag out/* --clobber
           gh release edit $tag --notes "Built $(date -u +%F) from ${GITHUB_SHA::7} by the rootfs-fedora workflow. See rootfs/README.md to install."
