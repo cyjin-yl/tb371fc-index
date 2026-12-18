@@ -48,7 +48,12 @@ for f in usr/lib64/security/pam_systemd.so usr/lib/systemd/user/dbus.socket usr/
 done
 
 # keep dnf from ever pulling a kernel into this root
-printf '\n# TB371FC: the kernel comes from the boot menu (recovery_a)\nexcludepkgs=%s\n' "$exclude" >> "$root/etc/dnf/dnf.conf"
+# and nothing for GPUs this tablet does not have (Adreno only). dnf keeps
+# Fedora's default of installing weak dependencies in the booted system: the
+# GDM black screen (missing systemd-pam) showed what skipping them costs. But a
+# recommendation for AMD/NVIDIA/Intel GPU tools (btop recommends rocm-smi) is
+# never useful here, and an excluded weak dependency is simply skipped.
+printf '\n# TB371FC: the kernel comes from the boot menu (recovery_a); no AMD/NVIDIA/Intel GPU stacks\nexcludepkgs=%s rocm* hip-* nvidia-* xorg-x11-drv-nvidia* intel-gpu-tools intel-compute-runtime\n' "$exclude" >> "$root/etc/dnf/dnf.conf"
 
 # --- hardware overlay -------------------------------------------------------
 # Fedora merged sbin into bin (/usr/local/sbin is a symlink): merge through
