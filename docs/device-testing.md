@@ -29,6 +29,7 @@ Keep the stock `recovery_a` backup in two places, on and off the device.
 ## Collecting evidence without someone at the device
 
 - The devboot `init` copies `/run/*.log` and `dmesg` to the card's `logs/` directory periodically and before every reboot choice. Read them back from Android afterwards.
+- A hard hang leaves nothing on the card. 7.3 images send the kernel console to a second USB ACM port (`console=ttyGS1`): log the host's `/dev/serial/by-id/*TB371FC*-if02` with timestamps. See tb371fc-mainline `docs/debugging.md`.
 - Logs from the card contain the bootloader cmdline, and with it the serial number. Keep raw dmesg on the card. Commit only filtered excerpts.
 
 ## Safety while testing
