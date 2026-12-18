@@ -47,6 +47,8 @@ Each entry says what happened, why, and what to do. The details are in the linke
 ## Workflow
 
 - **Wait on events, not sleeps:** use `adb wait-for-device`, boot-completed properties, or files such as `/run/display.done`.
+- **A host crash mid-build leaves truncated `.cmd` files** that stop a later build with `unterminated call to function 'wildcard'`. Move aside every build output written in the minute before the crash (`find -newermt … ! -newermt …`) and rebuild: make regenerates them.
+- **Card systems get their modules only from the ramdisk.** Pack all of them (`ALL_MODULES=1`, about 18 MB compressed) for a general-purpose root; the curated set lacks btrfs, and the root can't mount.
 - **A tool that packs images must wait for the build to finish.** A stale binary was packed once because the build was still running.
 - **Overloading a shared build host took it down once.** Keep concurrent heavy jobs low and use `nice`.
 - **Keep changes reproducible:** every kernel change that stays goes through source and a compiled build, never a hand-patched binary.
