@@ -1,6 +1,6 @@
 # TB371FC index
 
-This is the entry point for the Lenovo **TB371FC** port (Xiaoxin Pad Pro 2021, Qualcomm **SM8250 / Snapdragon 870**). It points to every repository of the port and holds what they share: hardware facts, the toolchain, the way we test on the real device, and the pitfalls we have hit.
+This is the entry point for the Lenovo **TB371FC** port (Xiaoxin Pad Pro 12.7, 2023; Qualcomm **SM8250 / Snapdragon 870**). It points to every repository of the port and holds what they share: hardware facts, the toolchain, the way we test on the real device, and the pitfalls we have hit.
 
 ## Repositories
 
