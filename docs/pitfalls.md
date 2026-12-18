@@ -71,6 +71,9 @@ Each entry says what happened, why, and what to do. The details are in the linke
     - `tools/hunkcheck.py`: for each function or struct, checks that every line the series adds is still in that same function or struct.
     - `tools/syncheck.sh`: runs `-fsyntax-only` with the kernel's own compiler command over every touched file, in parallel.
   - Together they found every porting problem in that import in one pass.
+- **Enabling a new SoC block can steal a board pin.** The SoC `.dtsi` default pin states often mux every bus of a block. On 7.3 the cameras enabled both CCIs, and CCI1's unused bus 1 muxed GPIO108, the keyboard cover's wake line: the cover's driver failed with -EINVAL and the cover was dead. Claim only the pins of the buses the board uses (`pinctrl-0 = <&cci1_i2c0_default>`) and disable the rest. To find it: `dmesg | grep 'probe with driver'`, then `/sys/kernel/debug/pinctrl/*/pinmux-pins` shows who owns the pin. (tb371fc-mainline `patches/tb371fc/0009`)
+- **`qcom_geni_serial` needs an `hsuart` alias** for every non-console UART (`hsuart0 = &uart6;`). Without it the UART fails with `Invalid line -19` and Bluetooth never appears. It looks like a leftover but is required. (tb371fc-mainline `0010`)
+- **After a kernel move, compare what is bound, not only what is deferred.** `devices_deferred` lists drivers waiting on a supplier; a probe that failed outright shows only in dmesg. tb371fc-mainline `tools/compatcheck.py` compares which DT nodes each build can drive.
 - **Keep changes reproducible:** every kernel change that stays goes through source and a compiled build, never a hand-patched binary.
 
 ## Privacy and licensing
