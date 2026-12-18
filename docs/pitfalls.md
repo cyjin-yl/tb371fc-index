@@ -35,6 +35,8 @@ Each entry says what happened, why, and what to do. The details are in the linke
 
 (All in `docs/research/sd-adopted-storage-and-tee-keys-20261218.md`.)
 
+- **Streaming root-only data off the tablet: `adb exec-out su -c 'tar …'` manages about 6 MB/s**, because Magisk relays the root shell's output. Pipe it into `toybox nc -l -p PORT` on the device and read it through `adb forward tcp:PORT tcp:PORT` on the computer (`ncat --recv-only`): about 35 MB/s over the same USB link. On the computer, check a tar stream with `tar -t`. It fails on a truncated archive.
+
 ## Root filesystems
 
 - **Fedora merged `/usr/sbin` and `/usr/local/sbin` into `bin`** (they are symlinks). Copying an overlay that has a real `usr/local/sbin` directory with `cp -a` fails ("cannot overwrite non-directory"). Merge with `tar … --keep-directory-symlink`.
