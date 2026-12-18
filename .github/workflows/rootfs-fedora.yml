@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
     paths: ['rootfs/fedora/**', '.github/workflows/rootfs-fedora.yml']
+permissions:
+  contents: write
 jobs:
   build:
     # native arm64: no emulation, about as fast as a desktop
@@ -27,3 +29,13 @@ jobs:
           name: fedora-45-tb371fc
           path: out/
           compression-level: 0
+      - name: Publish as a release (downloads need no GitHub login)
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=fedora-45-latest
+          gh release view $tag >/dev/null 2>&1 ||
+            gh release create $tag --title "Fedora 45 root for the TB371FC boot menu" --notes "Built by the rootfs-fedora workflow from main. See rootfs/README.md." --prerelease
+          gh release upload $tag out/* --clobber
+          gh release edit $tag --notes "Built $(date -u +%F) from ${GITHUB_SHA::7} by the rootfs-fedora workflow. See rootfs/README.md to install."

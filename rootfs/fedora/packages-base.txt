@@ -15,9 +15,9 @@ openssh-server
 linux-firmware
 atheros-firmware
 qcom-firmware
-# Qualcomm remote processors (ADSP services, Wi-Fi board data)
+# Qualcomm remote processors. The protection-domain mapper is in the kernel
+# (CONFIG_QCOM_PD_MAPPER), so no pd-mapper daemon.
 qrtr
-pd-mapper
 tqftpserv
 # audio
 alsa-ucm

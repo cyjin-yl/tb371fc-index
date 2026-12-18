@@ -42,9 +42,9 @@ podman run --rm -v "$PWD:/w:z" -w /w registry.fedoraproject.org/fedora:45 bash -
 # on x86_64: the same with --arch arm64, after installing qemu-user-static (binfmt); much slower
 ```
 
-Without a suitable host, run the `rootfs-fedora` GitHub Actions workflow of this repository. It builds on a native arm64 runner and uploads `out/` as an artifact.
+Without a suitable host, use the prebuilt image: the `rootfs-fedora` workflow builds every change on main on a native arm64 runner (about 10 minutes) and publishes `out/` as the [`fedora-45-latest` release](https://github.com/cyjin-yl/tb371fc-index/releases/tag/fedora-45-latest), downloadable without a GitHub login. It contains no device firmware and no credentials.
 
-What goes in: `@core`, NetworkManager with Wi-Fi and Bluetooth, PipeWire with ALSA UCM, the Qualcomm remote-processor helpers (`qrtr`, `pd-mapper`, `tqftpserv`), Mesa (freedreno and turnip), libcamera, CJK fonts, and a minimal GNOME (GNOME Shell has the on-screen keyboard built in) with Firefox. Edit `fedora/packages-*.txt` to change it. Names that the repositories don't have are listed in `out/missing.txt` rather than failing the build.
+What goes in: `@core`, NetworkManager with Wi-Fi and Bluetooth, PipeWire with ALSA UCM, the Qualcomm remote-processor helpers (`qrtr`, `tqftpserv`; the protection-domain mapper is in the kernel), Mesa (freedreno and turnip), libcamera, CJK fonts, and a minimal GNOME (GNOME Shell has the on-screen keyboard built in) with Firefox. Edit `fedora/packages-*.txt` to change it. Names that the repositories don't have are listed in `out/missing.txt` rather than failing the build.
 
 The root is configured with: no kernel package, and dnf told never to install one (`excludepkgs` in `/etc/dnf/dnf.conf`); SELinux disabled, because the TB371FC kernels are built without it; the overlay's `tb-*` services enabled; SSH installed but disabled; the graphical target, with GNOME Initial Setup creating the first user on first boot.
 

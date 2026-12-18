@@ -67,7 +67,7 @@ echo tb371fc > "$root/etc/hostname"
 # the TB371FC kernels are built without SELinux
 sed -i 's/^SELINUX=.*/SELINUX=disabled/' "$root/etc/selinux/config" 2>/dev/null || true
 
-enable=(NetworkManager bluetooth chronyd pd-mapper tqftpserv gdm)
+enable=(NetworkManager bluetooth chronyd tqftpserv gdm)
 for u in "$root"/etc/systemd/system/tb-*.service; do
 	grep -q '^\[Install\]' "$u" && enable+=("$(basename "$u")")
 done
