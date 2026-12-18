@@ -15,3 +15,31 @@ glib-networking
 tuned-ppd
 upower
 firefox
+# Recommended by the packages above, skipped with the weak dependencies
+# (audited against the Fedora 45 repositories, 2026-12-18):
+# GNOME's interface fonts (gsettings-desktop-schemas) and CJK monospace
+adwaita-sans-fonts
+adwaita-mono-fonts
+google-noto-sans-mono-cjk-vf-fonts
+# input methods (gnome-shell); Chinese pinyin
+ibus
+ibus-libpinyin
+# video in Firefox, and GStreamer codecs for WebKit
+ffmpeg-free
+firefox-langpacks
+gstreamer1-plugins-bad-free
+# camera image processing (libcamera)
+libcamera-ipa
+# Nautilus: thumbnails, FUSE paths for apps
+glycin-thumbnailer
+gst-thumbnailers
+gvfs-fuse
+# password quality check in initial setup (libpwquality), GnuPG prompts
+cracklib-dicts
+pinentry-gnome3
+# time zones for ICU (Firefox, GNOME clock)
+icu-tzdata
+# shell conveniences
+bash-completion
+nano-default-editor
+unzip
