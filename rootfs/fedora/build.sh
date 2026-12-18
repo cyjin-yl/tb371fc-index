@@ -80,7 +80,7 @@ chroot "$root" systemctl disable sshd 2>/dev/null || true   # opt in with LOCAL_
 
 [ -z "$local_dir" ] || merge "$local_dir"
 # the overlay adds hwdb entries (pen, keyboard cover)
-chroot "$root" systemd-hwdb update
+chroot "$root" systemd-hwdb update || echo "hwdb not built here; systemd-hwdb-update.service builds it on first boot"
 
 rpm --root="$root" -qa --qf '%{NAME}-%{VERSION}-%{RELEASE}.%{ARCH}\n' | sort > "$stage/packages.txt"
 dnf5 --installroot="$root" --use-host-config --releasever="$releasever" clean all >/dev/null
