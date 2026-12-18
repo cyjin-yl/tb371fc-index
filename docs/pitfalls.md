@@ -55,6 +55,8 @@ Each entry says what happened, why, and what to do. The details are in the linke
 - **The kernels are built without SELinux.** Fedora's root is configured with `SELINUX=disabled`; relabelling isn't needed.
 - **GitHub refuses empty release assets** (HTTP 400 "Bad Content-Length"). Delete empty files before uploading.
 
+- **An interrupted dnf transaction leaves its triggers unrun.** A reboot during a large install (here `@workstation-product-environment`) left new GSettings schemas uncompiled: GNOME Software, Calculator, Clocks, Contacts and Calendar aborted at start (`Settings schema … is not installed`), and ibus could not use its engines (no Chinese input). Rerunning the same install does not help, since triggers only fire for files the new transaction touches. Check with `dnf5 history list` (and `gsettings list-schemas` against the XML files), then run the triggers once: `ldconfig; glib-compile-schemas /usr/share/glib-2.0/schemas; gtk-update-icon-cache` per theme; `update-mime-database /usr/share/mime; update-desktop-database; fc-cache -s; systemd-sysusers; systemd-tmpfiles --create`. Then restart the session (or at least `ibus restart`). Never reboot the tablet while the user's package manager runs: check `pgrep -x dnf5` first.
+
 ## Workflow
 
 - **An unattended test passes only on a report from the booted system.** A script that waited for the tablet to come back to Android reported success while the boot menu had fallen back to Android. Require the system's own report file (`logs/boot-*.txt` on the card).
