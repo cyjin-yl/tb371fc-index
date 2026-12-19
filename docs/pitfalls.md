@@ -89,6 +89,10 @@ Each entry says what happened, why, and what to do. The details are in the linke
 - **A hard hang loses unsynced writes and can leave a half-installed dnf transaction.** Missing or zero-length files followed (the NetworkManager Wi-Fi plugin, so no Wi-Fi). Afterwards, check `dnf history` for a transaction still marked "Started", then reinstall its packages from `/var/lib/dnf/offline/packages` or the cache (`rpm -Uvh --replacepkgs --replacefiles`), check them with `rpm -V`, and run `flatpak repair`. Never force a restart while dnf5 or PackageKit is running.
 - **Keep changes reproducible:** every kernel change that stays goes through source and a compiled build, never a hand-patched binary.
 
+- **Pick the test kernel by what the test needs.** The 6.12 images (for example r52) boot the Fedora 45 card, but the panel stays dark. They are only good for headless checks from the serial shell. An A/B test that the user runs on screen (camera, Firefox, the software store) needs two 7.3 builds that differ in one thing. A 6.12 boot for such a test wasted a round on 2026-12-20.
+- **Do not unbind a driver while userspace holds its device.** Unbinding `qcom-camss` while WirePlumber had `/dev/video*` open crashed the kernel: CameraManager oopsed in `v4l2_ioctl` (use after free). The oops also used up the ftrace buffer, so the later hang dump came out empty. To take a driver out of a test, keep it from loading at boot (`module_blacklist=` on the cmdline), not with a runtime unbind.
+- **Ask the user exactly what they did during a test.** A "pure CPU load" run turned out to include a desktop login, Firefox and Flathub updates, and the conclusion drawn from it was wrong. Run controls unattended, with nothing else going on, or write down the user's actions with timestamps.
+
 ## Privacy and licensing
 
 The following are never committed, to any repository:
