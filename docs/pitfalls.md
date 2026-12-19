@@ -93,6 +93,8 @@ Each entry says what happened, why, and what to do. The details are in the linke
 - **Do not unbind a driver while userspace holds its device.** Unbinding `qcom-camss` while WirePlumber had `/dev/video*` open crashed the kernel: CameraManager oopsed in `v4l2_ioctl` (use after free). The oops also used up the ftrace buffer, so the later hang dump came out empty. To take a driver out of a test, keep it from loading at boot (`module_blacklist=` on the cmdline), not with a runtime unbind.
 - **Ask the user exactly what they did during a test.** A "pure CPU load" run turned out to include a desktop login, Firefox and Flathub updates, and the conclusion drawn from it was wrong. Run controls unattended, with nothing else going on, or write down the user's actions with timestamps.
 
+- **Check that the console really prints after changing a console parameter.** `u_serial.console_buf_kb=16384` asked `kfifo_alloc` (kmalloc) for 16 MiB. kmalloc's limit is 4 MiB, so the allocation failed, and the gadget console printed nothing. A whole hang (ml12i) was lost. The patch now allocates the FIFO with `kvmalloc`. After every boot, write a marker to `/dev/kmsg` and check that it reaches `console.log` before asking the user to reproduce.
+
 ## Privacy and licensing
 
 The following are never committed, to any repository:
