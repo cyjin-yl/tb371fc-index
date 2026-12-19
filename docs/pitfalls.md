@@ -95,6 +95,8 @@ Each entry says what happened, why, and what to do. The details are in the linke
 
 - **Check that the console really prints after changing a console parameter.** `u_serial.console_buf_kb=16384` asked `kfifo_alloc` (kmalloc) for 16 MiB. kmalloc's limit is 4 MiB, so the allocation failed, and the gadget console printed nothing. A whole hang (ml12i) was lost. The patch now allocates the FIFO with `kvmalloc`. After every boot, write a marker to `/dev/kmsg` and check that it reaches `console.log` before asking the user to reproduce.
 
+- **Do not let the tablet suspend during a 7.3 test session from the SD card.** After s2idle the SD card fails to re-initialise (`mmc0: error -84 doing runtime resume`, `card removed`). The root filesystem disappears and the tablet goes black and unresponsive, which looks like a hang but is not one. Mask `sleep.target` and `suspend.target` for the session, and do not press the power key. (tb371fc-mainline `docs/debugging.md`)
+
 ## Privacy and licensing
 
 The following are never committed, to any repository:
