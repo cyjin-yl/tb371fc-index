@@ -1,3 +1,3 @@
 # The hardware overlay (udev, UCM2, services) every distribution shares.
 # repo  commit
-https://github.com/cyjin-yl/TB371FC-6.12 03ed755da5f652cc5578ddf97ec52f2cd6b50ca2
+https://github.com/cyjin-yl/TB371FC-6.12 180156d753287c86042243428d09bc7bd9555f31
