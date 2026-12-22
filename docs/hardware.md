@@ -19,7 +19,7 @@ The detailed per-subsystem records live in the [TB371FC-6.12 hardware matrix](ht
 | Storage | UFS, microSD (SDC2 with a redriver) | `ufs-qcom`, `sdhci-msm` + 1.8 V pad and redriver patches | |
 | Cameras | Rear S5K4H7 (CCI0/CSIPHY0) with GT9772 VCM, front HI1339 (CCI1/CSIPHY1) | CAMSS + our sensor drivers | |
 | Video | Venus (sm8250) | `venus`; `iris` on 7.x | |
-| NPU | NPU230 at `0x9800000`, firmware PAS 23 | none yet | [NPU port plan](https://github.com/cyjin-yl/TB371FC-6.12/blob/main/docs/NPU_PORT.md) (on the 6.12 work branch until merged) |
+| NPU | NPU230 (Qualcomm "HTA") at `0x9800000` (shared memory `0x9900000`, clock controller `0x9980000`), firmware PAS 23 | `npucc-sm8250` and `qcom_npu`, out of tree | [npu.md](https://github.com/cyjin-yl/tb371fc-mainline/blob/main/docs/npu.md) in tb371fc-mainline |
 | Sensors | IMU `icm4x6xx` via the ADSP sensor hub; light/proximity; hall | not yet | Reported by Android SensorService; most sit behind the ADSP (SSC) |
 | FM | `rtc6226` tuner (I2C) | not yet | |
 

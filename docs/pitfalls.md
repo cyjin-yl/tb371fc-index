@@ -22,6 +22,16 @@ Each entry says what happened, why, and what to do. The details are in the linke
 - **The power key's behaviour is not in a fresh root.** On the 6.12 root it was set by hand: GNOME's `power-button-action` = `nothing` in the user's dconf, plus the `tb-powerkey` user service (short press toggles the screen). A newly built Fedora root has neither: `build.sh` enables only system units (`etc/systemd/system/tb-*`), not user units (`etc/systemd/user/`, which need `systemctl --global enable`), and a per-user gsettings value is never in the image. Put a desktop default into the image (a `glib-2.0/schemas/*.gschema.override` or a dconf system db), not into one user's settings.
 - **There is no lid switch event.** The keyboard cover's magnet is seen through the hall/proximity sensors, which sit behind the ADSP sensor hub.
 
+## Clocks, power domains, NPU
+
+Observed on the tablet on 2026-12-23 unless marked otherwise. Details are in [npu.md](https://github.com/cyjin-yl/tb371fc-mainline/blob/main/docs/npu.md).
+
+- **Stopping the NPU firmware resets its clock controller.** After a PAS shutdown, the PLL and CRC registers read 0, and the next start failed with `npu_cc_pll0 failed to enable`. Values written only at probe are lost. The clock driver must configure the PLLs again in `prepare`, and clocks and GDSC must go off before the PAS shutdown.
+- **Do not dump a regmap in debugfs while its block may be unpowered.** The tablet hung during a command that dumped the NPU clock controller and Q6SS registers with the NPU off, then reloaded the driver. Which of the two caused it is not isolated. Do neither; reboot to test a new clock driver.
+- **`qcom_scm_pas_supported()` returns 0 for every image on this TrustZone**, even for the ADSP and CDSP that are running. Do not use it as a check.
+- **Do not enable a device tree node that has no driver in the image** (from source, not measured). It keeps `sync_state` of its interconnects and power domains from running, so the boot votes stay.
+- **XNU's timer must use GIC Group 1 on this board** (from source and QEMU, not run on the tablet). Group 0 belongs to EL3, so a Group 0 FIQ would never arrive.
+
 ## Boot images and `recovery_a`
 
 - **The last 64 bytes of `recovery_a` are the AVB footer** (in the last 4 KiB block). Persistent settings go in the block before it (`size − 8192`), and only if that block is empty or already ours (magic + CRC).
@@ -96,6 +106,8 @@ Each entry says what happened, why, and what to do. The details are in the linke
 - **Check that the console really prints after changing a console parameter.** `u_serial.console_buf_kb=16384` asked `kfifo_alloc` (kmalloc) for 16 MiB. kmalloc's limit is 4 MiB, so the allocation failed, and the gadget console printed nothing. A whole hang (ml12i) was lost. The patch now allocates the FIFO with `kvmalloc`. After every boot, write a marker to `/dev/kmsg` and check that it reaches `console.log` before asking the user to reproduce.
 
 - **Do not let the tablet suspend during a 7.3 test session from the SD card.** After s2idle the SD card fails to re-initialise (`mmc0: error -84 doing runtime resume`, `card removed`). The root filesystem disappears and the tablet goes black and unresponsive, which looks like a hang but is not one. Mask `sleep.target` and `suspend.target` for the session, and do not press the power key. (tb371fc-mainline `docs/debugging.md`)
+
+- **Read a vendor SDK's licence before downloading any part of it.** Qualcomm's QAIRT archive is reachable without a login, but its licence says that downloading is acceptance. The owner decides that, not the developer.
 
 ## Privacy and licensing
 

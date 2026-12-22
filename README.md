@@ -8,9 +8,21 @@ This is the entry point for the Lenovo **TB371FC** port (Xiaoxin Pad Pro 12.7, 2
 |---|---|
 | [tb371fc-mainline](https://github.com/cyjin-yl/tb371fc-mainline) | **Current line.** The port on the newest mainline LTS kernel (7.3.y now, rebased to the 2026 LTS when it is named). Everything 6.12 does, plus the NPU. |
 | [TB371FC-6.12](https://github.com/cyjin-yl/TB371FC-6.12) | The Linux 6.12 port: working baseline, history and research notes, and the boot tooling until it moves. Kept as reference and is not deleted. |
-| [UniXNU-tb371fc](https://github.com/cyjin-yl/UniXNU-tb371fc) | UniXNU (XNU-based) device port. |
+| [UniXNU-tb371fc](https://github.com/cyjin-yl/UniXNU-tb371fc) | UniXNU: macOS on XNU for this board, with Metal driving the Adreno 650 directly. |
 | [qemu-tb371fc](https://github.com/cyjin-yl/qemu-tb371fc) | QEMU machine model of the board, backed by real-device evidence. |
 | tb371fc-index (this one) | Shared knowledge: [hardware](docs/hardware.md), [toolchain](docs/toolchain.md), [device testing](docs/device-testing.md), [pitfalls](docs/pitfalls.md), [root filesystems for the boot menu](rootfs/README.md) (Fedora 45 builder and card installer). |
+
+## Where things stand (2026-12-23)
+
+| Area | State | Read |
+|---|---|---|
+| Linux on the tablet | Fedora/GNOME on 7.3.10. The memory-load hang is solved. Display 144 Hz, touch, pen, cover, audio, Bluetooth, Wi-Fi, both cameras, 3 A charging work. | [mainline status](https://github.com/cyjin-yl/tb371fc-mainline#status), [handoff](https://github.com/cyjin-yl/tb371fc-mainline/blob/main/docs/hang-handoff.md) |
+| NPU | Firmware starts, answers and stops repeatedly. No network has run yet. A DRM accel driver is in work. | [npu.md](https://github.com/cyjin-yl/tb371fc-mainline/blob/main/docs/npu.md) |
+| QEMU | EL1 entry, Linux 7.3 GPU and display clock controllers, USB reset timing are merged. | [qemu-tb371fc](https://github.com/cyjin-yl/qemu-tb371fc) |
+| macOS (UniXNU) | On QEMU, Apple's dyld and launchd run as PID 1. Nothing beyond the entry probe has run on the tablet. A first-light image exists and is being rehearsed on QEMU. | [UniXNU #171](https://github.com/cyjin-yl/UniXNU-tb371fc/pull/171) |
+| Metal | Apple's system shaders compile offline for the Adreno 650 (290 of 427 entry points). No Metal job has run on the GPU or its model yet. | [Metal plan](https://github.com/cyjin-yl/UniXNU-tb371fc/blob/main/docs/ROUTE_A_MACOS_GRAPHICS_METAL_ADRENO.md) |
+
+This table is a summary; the linked page is right when they differ.
 
 ## Where knowledge goes
 
@@ -18,4 +30,4 @@ This is the entry point for the Lenovo **TB371FC** port (Xiaoxin Pad Pro 12.7, 2
 - Knowledge about **one** code base (a patch, a driver's state, a build log) stays in that repository and is linked from here.
 - Nothing device-unique is committed anywhere. That means no serial numbers, Wi-Fi or Bluetooth addresses, credentials, firmware blobs or images built from stock partitions. See [pitfalls](docs/pitfalls.md#privacy-and-licensing).
 
-Links into TB371FC-6.12 point at `main`. Notes written since 2026-12-16 are on the branch `claude/loving-albattani-29n7oo` (PR #174) until it merges.
+Links into TB371FC-6.12 point at `main`.

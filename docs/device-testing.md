@@ -32,6 +32,16 @@ Keep the stock `recovery_a` backup in two places, on and off the device.
 - A hard hang leaves nothing on the card. 7.3 images send the kernel console to a second USB ACM port (`console=ttyGS1`): log the host's `/dev/serial/by-id/*TB371FC*-if02` with timestamps. See tb371fc-mainline `docs/debugging.md`.
 - Logs from the card contain the bootloader cmdline, and with it the serial number. Keep raw dmesg on the card. Commit only filtered excerpts.
 
+## Before a run on the tablet
+
+There is one tablet, and every run costs its user a reboot. So:
+1. Answer what source, disassembly, the device trees and static checkers can answer.
+2. Rehearse the same path on [qemu-tb371fc](https://github.com/cyjin-yl/qemu-tb371fc), including the failure and the way back.
+3. Use the tablet for what only hardware shows: cache behaviour, the hypervisor's limits, real timing, power.
+4. Test a driver as a module first. A module built from the same tree and signed with the same key loads into the running kernel, so a change takes about a minute and no flash. The steps are in [npu.md](https://github.com/cyjin-yl/tb371fc-mainline/blob/main/docs/npu.md).
+
+Write the log line and `sync` before each risky step. After a hang, the last line names the step.
+
 ## Safety while testing
 
 - Speakers: low volume and short tones only. Flash LED: lowest current first.
