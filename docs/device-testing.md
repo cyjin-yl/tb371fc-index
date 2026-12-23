@@ -8,7 +8,7 @@
 
 ## Rules for flashing
 
-Only `recovery_a` is ever written. Never write or erase `abl`, `xbl`, `tz`, `hyp`, `devcfg`, `modem`, `boot`, `super`, `misc` or `userdata`. Never run `flashing unlock_critical`, and never change the active slot.
+Only `recovery_a` is ever written. Never write or erase `abl`, `xbl`, `tz`, `hyp`, `devcfg`, `modem`, `boot`, `super`, `misc` or `userdata`. Never run `flashing unlock_critical`, and never change the active slot. One exception, allowed by the owner on 2026-12-23: clearing a bare `boot-recovery` request in the first 32 bytes of `misc` ([how and why](https://github.com/cyjin-yl/tb371fc-mainline/blob/main/docs/debugging.md#choosing-android-comes-back-to-the-boot-menu)).
 
 Every flash follows the same steps:
 1. Resolve `/dev/block/by-name/recovery_a`. Check the device node and that the size is 104857600.
