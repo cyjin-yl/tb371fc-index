@@ -26,7 +26,10 @@
 
 - Input: volume keys, the keyboard cover and touch. Output: simplefb, or KMS after the display init.
 - Build it with `cargo build --release --target aarch64-unknown-linux-musl`.
-- Source: [`tools/tb-bootmenu`](https://github.com/cyjin-yl/TB371FC-6.12/tree/main/tools/tb-bootmenu) (on the 6.12 work branch until merged).
+- **One start without a key press:** the menu reads `tb371fc-linux/bootmenu.once` on the card, deletes it, and starts what it names. [`tb-boot-next`](https://github.com/cyjin-yl/tb371fc-mainline/blob/main/tools/tb-boot-next.sh) checks the name, writes the file and restarts; `-s` only writes it, no argument lists the choices.
+  - Fedora: `sudo tb-boot-next android`
+  - Android, root shell: `sh /mnt/media_rw/*/tb371fc-linux/tools/tb-boot-next.sh fedora`
+- Source: [`tools/tb-bootmenu`](https://github.com/cyjin-yl/TB371FC-6.12/tree/main/tools/tb-bootmenu).
 
 ## Root filesystems
 
