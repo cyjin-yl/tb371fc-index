@@ -119,3 +119,7 @@ The following are never committed, to any repository:
 
 Extract these from your own tablet's partitions at build or run time.
 The XNU image linked with Apple's corecrypto is not published.
+
+## Never benchmark writes on the whole card
+
+On 2026-12-23 a random-write test on `/dev/mmcblk0` destroyed the boot partition while the system ran; the next boot offered only Android. Test writes on a file. Recognising and repairing it: [debugging.md](https://github.com/cyjin-yl/tb371fc-mainline/blob/main/docs/debugging.md#boot-menu-shows-only-android-the-cards-boot-partition-is-damaged).
