@@ -1,0 +1,64 @@
+# For authors of root filesystems
+
+What a distribution should install and configure to run well on this tablet's kernel ([tb371fc-mainline](https://github.com/cyjin-yl/tb371fc-mainline)). How the boot menu finds a system on the card is in [rootfs/README.md](../rootfs/README.md), what goes wrong is in [pitfalls.md](pitfalls.md#root-filesystems). Package names are Fedora 45's. State of 2026-12-24.
+
+## Rules
+
+1. **Install no kernel, boot loader or initramfs tools.** The boot menu's kernel lends its modules at `/usr/lib/modules/<release>` and its firmware at `/usr/lib/firmware/updates/<release>`. Exclude `kernel*`, `grub2*` and `shim*` in the package manager.
+2. **Use the kernel's standard interfaces; add no board script where one exists.** The table below has the signal for each part. If something needs a script, it is probably a missing driver: open an issue.
+3. **Publish no device files.** Sensor files, camera tables, the fingerprint program and NPU firmware come from the user's own tablet, on the tablet.
+4. **Keep recommended packages on.** A build without weak dependencies lost `systemd-pam`, and GDM stayed black.
+
+## Packages
+
+| For | Install | Notes |
+|---|---|---|
+| Firmware | `linux-firmware`, `qcom-firmware`, `atheros-firmware` | Compressed files are fine |
+| Remote processors | `qrtr`, `tqftpserv` | No `pd-mapper`: the kernel does it |
+| Graphics | `mesa-dri-drivers`, `mesa-vulkan-drivers` | freedreno and turnip |
+| Sound | `pipewire`, `wireplumber`, `alsa-ucm`, and the profile in [`settings/audio`](https://github.com/cyjin-yl/tb371fc-mainline/tree/main/settings/audio) | The profile must match the kernel |
+| Cameras | `libcamera`, `libcamera-ipa`, `pipewire-plugin-libcamera` | See below for access and colours |
+| Sensors | `iio-sensor-proxy` **with SSC**, `libssc`, `hexagonrpc` | Fedora's own `iio-sensor-proxy` lacks SSC; [`settings/sensors`](https://github.com/cyjin-yl/tb371fc-mainline/tree/main/settings/sensors) installs the right ones |
+| Wi-Fi, Bluetooth | `NetworkManager-wifi`, `wpa_supplicant`, `bluez` | The boot image carries the Bluetooth address; no service needed |
+| Clock | `chrony` | And `tb-rtc-offset` from the overlay: the RTC cannot be set |
+| Login | `systemd-pam`, a keyring (`gnome-keyring`) | No automatic login: the keyring then stays locked |
+| Fingerprint | `fprintd`, `fprintd-pam` | For later; [no backend yet](https://github.com/cyjin-yl/tb371fc-mainline/blob/main/docs/fingerprint.md) |
+| **On-screen keyboard** | GNOME: nothing extra. KDE Plasma: `plasma-keyboard`. Phosh: its own | Needed as soon as the keyboard cover is off |
+| Chinese input | `ibus`, `ibus-libpinyin`, CJK fonts | GNOME's on-screen keyboard types through ibus |
+| Tools | `alsa-utils`, `libcamera-tools`, `btrfs-progs`, `exfatprogs` | For testing and for the card |
+
+## Signals of the kernel
+
+| Part | Interface | What the desktop does with it |
+|---|---|---|
+| Keyboard cover off or on | input switch `SW_TABLET_MODE` | GNOME: touch mode, that is on-screen keyboard, automatic rotation and its switch in the quick settings |
+| Cover closed or open | input switch `SW_LID` (still from the service `tb-cover`) | logind, UPower |
+| Rotation, light, compass | `iio-sensor-proxy` on D-Bus | Rotation, automatic brightness |
+| Brightness | one device in `/sys/class/backlight` | Both backlight chips follow it |
+| Battery, charger, pen charger | `/sys/class/power_supply` | UPower |
+| Refresh rate up to 144 Hz | DRM modes | Display settings |
+| NPU | `/dev/accel/accel0`, group `render` | [npu.md](https://github.com/cyjin-yl/tb371fc-mainline/blob/main/docs/npu.md) |
+
+## Settings
+
+- **On-screen keyboard (GNOME).** Leave `org.gnome.desktop.a11y.applications screen-keyboard-enabled` at `false`. GNOME Shell 51 turns the keyboard on by itself while the tablet is in touch mode and the last input came from the touch screen. With `true` it also comes up with the cover on. Read in GNOME's source, not yet tried on the tablet. Programs that do not speak Wayland's text input, such as old X11 ones, do not call it up; swipe up from the bottom edge then.
+- **Login screen.** The on-screen keyboard must work there too, or nobody can log in with the cover off. GDM uses GNOME Shell, so it does. SDDM needs its virtual keyboard configured.
+- **Camera access.** Tag `SUBSYSTEM=="dma_heap"` with `uaccess`; do not put users into a group. Run `sudo tb-camera-files` once on the tablet for the colours.
+- **Swap.** Compressed RAM, half of the memory, zstd. `zram-generator` is the standard way; do not run it together with the overlay's `tb-zram`.
+- **Frame pacing.** The settings in [`settings/pacing`](https://github.com/cyjin-yl/tb371fc-mainline/tree/main/settings/pacing) double the 1 % low of the GNOME desktop.
+- **Closing the cover must not suspend yet.** Waking by the cover is untested. Set `HandleLidSwitch=ignore` as `settings/sensors` does.
+- **SELinux off.** The kernels are built without it.
+
+## Leave out
+
+- `tb-bt-address`: the address is in the device tree now. `tb-powerkey`: GNOME handles the key.
+- GPU stacks for other vendors (`rocm*`, `nvidia*`, `intel-*`).
+- Any use of `/dev/mem`, dumps of the fuses, or register maps of blocks that may be off: they can reset the tablet ([why](https://github.com/cyjin-yl/tb371fc-mainline/blob/main/docs/debugging.md#do-not-read-the-whole-qfprom)).
+
+## Check before you publish
+
+1. `systemctl --failed` is empty, and `journalctl -k -p warning -b` has only a handful of lines.
+2. With the cover off: the login screen and a text field bring up the keyboard, the picture turns, the rotation switch is in the quick settings.
+3. `wpctl status` shows one speaker and one microphone device with their profile, not "Pro Audio".
+4. `cam -l` as the desktop user lists both cameras.
+5. The image holds no serial number, address, Wi-Fi profile or key.
