@@ -130,3 +130,6 @@ On 2026-12-23 a random-write test on `/dev/mmcblk0` destroyed the boot partition
 
 - **Go through `qcom_scm`, never `arm_smccc_smc()` directly.** A call can return 1, "interrupted", and has to be resumed. A test that dropped one hung the whole tablet on 2026-12-24.
 - **Give an image more shared memory than its size.** Loading a secure program from a SHM bridge that ends with the image is refused with -2 and second value -47; with 2 to 4 MB more it loads ([fingerprint.md](https://github.com/cyjin-yl/tb371fc-mainline/blob/main/docs/fingerprint.md)).
+- **The lens driver needs the 1.8 V rail of its bus, not only its own supply.** On this board L5C pulls up the camera I2C buses. With only the 2.8 V motor supply on, the bus times out (`master 0 queue 0 timeout`), and it works by accident while a camera runs. Name both supplies in the device tree (patches 0071 and 0072).
+- **A thermal zone's node name without `-thermal` counts, and the whole must stay under 20 characters.** One name that is too long makes the whole ADC monitor fail to probe, with every zone on it.
+- **A build script that goes on after a failed build packs the old kernel.** Let the packing step run only if the build step returned 0, and compare the hash of the image with the build log.
