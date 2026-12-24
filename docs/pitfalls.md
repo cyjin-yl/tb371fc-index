@@ -20,7 +20,7 @@ Each entry says what happened, why, and what to do. The details are in the linke
 - **By default the power key shut the system down.** Map it to suspend and screen-off as Android does. (`docs/research/gnome-power-button-20261217`)
 - **"Charging" flickered in GNOME** while the battery charged. The gauge's discharge flag follows the momentary current. Take the charge state from the charger instead (`0041`).
 - **The power key's behaviour is not in a fresh root.** On the 6.12 root it was set by hand: GNOME's `power-button-action` = `nothing` in the user's dconf, plus the `tb-powerkey` user service (short press toggles the screen). A newly built Fedora root has neither: `build.sh` enables only system units (`etc/systemd/system/tb-*`), not user units (`etc/systemd/user/`, which need `systemctl --global enable`), and a per-user gsettings value is never in the image. Put a desktop default into the image (a `glib-2.0/schemas/*.gschema.override` or a dconf system db), not into one user's settings.
-- **There is no lid switch event.** The keyboard cover's magnet is seen through the hall/proximity sensors, which sit behind the sensor DSP (SLPI).
+- **The SoC sees no lid switch.** The keyboard cover's magnet is seen through the hall/proximity sensors, which sit behind the sensor DSP (SLPI). `tb-sensors` turns the hall sensor into one. Whether the cover is attached is a different signal, from the cover's own controller.
 
 ## Clocks, power domains, NPU
 

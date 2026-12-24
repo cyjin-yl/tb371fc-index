@@ -10,7 +10,8 @@ The detailed per-subsystem records live in the [TB371FC-6.12 hardware matrix](ht
 | Display | Dual DSI, 2944x1840, NT36532 (BOE or Tianma), DSC 1.1; 30/60/120/144 Hz | `panel-novatek-nt36523` + TB371FC variant, DPU bonded DSC | First modeset leaves the panel black (see [pitfalls](pitfalls.md#display)) |
 | Backlight | Two KTZ8866 sharing one HWEN GPIO | TB371FC dual-KTZ8866 driver | |
 | Touch + pen | NT36532 touch over SPI (GPIO40–43, reset 56, IRQ 68), AP500U active pen | NT36523 SPI driver (out of tree) | Pen reporting depends on the panel refresh rate (see [pitfalls](pitfalls.md#touch-and-pen)) |
-| Keyboard cover | I2C-HID at SE13 `0x60`, `17ef:6175`; reset 114, wake 108, IRQ 110 | `i2c-hid-of` + wake GPIO patch | |
+| Keyboard cover | I2C-HID at SE13 `0x60`, `17ef:6175`; reset 114, wake 108, IRQ 110 | `i2c-hid-of` + wake GPIO patch | Report 6 says whether the cover is attached; mainline patch 0060 makes it a tablet-mode switch |
+| Fingerprint | Goodix; interrupt GPIO 23, reset GPIO 85, no data bus in the stock DT | none yet | The image data most likely goes to the secure world only |
 | Pen charger | NXP CTN730 wireless charger at I2C `0x28` | `ctn730-wlc` (ours) | |
 | Speakers | 4× NXP TFA9894 at `0x34`–`0x37`, TDM | downstream-derived `tfa98xx` | Low volume and short duration only when testing |
 | Charger / gauge | PM8150B charger, Mitsumi MM8013 gauge at `0x55` | `qcom_pm8150b_charger` (ours, after the Linux Foundation's `smb5`), `mm8013` | |
@@ -20,7 +21,7 @@ The detailed per-subsystem records live in the [TB371FC-6.12 hardware matrix](ht
 | Cameras | Rear S5K4H7 (CCI0/CSIPHY0) with GT9772 VCM, front HI1339 (CCI1/CSIPHY1) | CAMSS + our sensor drivers | |
 | Video | Venus (sm8250) | `venus`; `iris` on 7.x | |
 | NPU | NPU230 (Qualcomm "HTA") at `0x9800000` (shared memory `0x9900000`, clock controller `0x9980000`), firmware PAS 23 | `npucc-sm8250` and `qcom_npu`, out of tree | [npu.md](https://github.com/cyjin-yl/tb371fc-mainline/blob/main/docs/npu.md) in tb371fc-mainline |
-| Sensors | IMU `icm4x6xx`, magnetometer, light, hall, all behind the sensor DSP (SLPI) | `hexagonrpcd` and `iio-sensor-proxy` | Values arrive; rotation, cover switch and waking untested. Needs fastrpc patches 0051 and 0052: [sensors.md](https://github.com/cyjin-yl/tb371fc-mainline/blob/main/docs/sensors.md) |
+| Sensors | IMU `icm4x6xx`, magnetometer, light, hall, all behind the sensor DSP (SLPI) | `hexagonrpcd` and `iio-sensor-proxy` | Values arrive, automatic brightness and the lid switch work; waking untested. Needs fastrpc patches 0051 and 0052: [sensors.md](https://github.com/cyjin-yl/tb371fc-mainline/blob/main/docs/sensors.md) |
 | FM | `rtc6226` tuner (I2C) | not yet | |
 
 ## Stock Android facts used everywhere
