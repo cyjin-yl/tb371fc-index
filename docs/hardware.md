@@ -13,8 +13,8 @@ The detailed per-subsystem records live in the [TB371FC-6.12 hardware matrix](ht
 | Keyboard cover | I2C-HID at SE13 `0x60`, `17ef:6175`; reset 114, wake 108, IRQ 110 | `i2c-hid-of` + wake GPIO patch | |
 | Pen charger | NXP CTN730 wireless charger at I2C `0x28` | `ctn730-wlc` (ours) | |
 | Speakers | 4× NXP TFA9894 at `0x34`–`0x37`, TDM | downstream-derived `tfa98xx` | Low volume and short duration only when testing |
-| Charger / gauge | PM8150B charger, Mitsumi MM8013 gauge at `0x55` | `qcom_pm8150b_charger` (ours), `mm8013` | |
-| USB-C | DWC3, PM8150B Type-C, PS5169 redriver, FSA4480 audio switch | `ps5169` (ours), `fsa4480` | |
+| Charger / gauge | PM8150B charger, Mitsumi MM8013 gauge at `0x55` | `qcom_pm8150b_charger` (ours, after the Linux Foundation's `smb5`), `mm8013` | |
+| USB-C | DWC3, PM8150B Type-C, PS5169 redriver, FSA4480 audio switch | `ps5169` (by Esteban Urrutia, not yet in mainline; board changes ours), `fsa4480` | |
 | Wi-Fi / BT | QCA6390 (PCIe1, UART6) | `ath11k_pci`, `btqca` | |
 | Storage | UFS, microSD (SDC2 with a redriver) | `ufs-qcom`, `sdhci-msm` + 1.8 V pad and redriver patches | |
 | Cameras | Rear S5K4H7 (CCI0/CSIPHY0) with GT9772 VCM, front HI1339 (CCI1/CSIPHY1) | CAMSS + our sensor drivers | |
