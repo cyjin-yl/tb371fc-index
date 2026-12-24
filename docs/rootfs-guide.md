@@ -24,6 +24,7 @@ What a distribution should install and configure to run well on this tablet's ke
 | Login | `systemd-pam`, a keyring (`gnome-keyring`) | No automatic login: the keyring then stays locked |
 | Fingerprint | `fprintd`, `fprintd-pam` | For later; [no backend yet](https://github.com/cyjin-yl/tb371fc-mainline/blob/main/docs/fingerprint.md) |
 | Vibration | `feedbackd` | With the udev rule from [`settings/haptics`](https://github.com/cyjin-yl/tb371fc-mainline/tree/main/settings/haptics); feedbackd takes only devices that a rule names |
+| "Device security" page | `fwupd`, rebuilt with the security checks | Optional. Fedora switches them off on ARM ([how](https://github.com/cyjin-yl/tb371fc-mainline/blob/main/docs/device-security.md)) |
 | **On-screen keyboard** | GNOME: nothing extra. KDE Plasma: `plasma-keyboard`. Phosh: its own | Needed as soon as the keyboard cover is off |
 | Chinese input | `ibus`, `ibus-libpinyin`, CJK fonts | GNOME's on-screen keyboard types through ibus |
 | Tools | `alsa-utils`, `libcamera-tools`, `btrfs-progs`, `exfatprogs` | For testing and for the card |
