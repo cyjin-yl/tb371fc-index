@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 # Fedora 45 base for the TB371FC card. No kernel: the boot menu's kernel and
 # modules are lent to the root at boot (see ../README.md).
 @core

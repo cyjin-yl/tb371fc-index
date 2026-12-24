@@ -32,3 +32,7 @@ This table is a summary; the linked page is right when they differ.
 - Nothing device-unique is committed anywhere. That means no serial numbers, Wi-Fi or Bluetooth addresses, credentials, firmware blobs or images built from stock partitions. See [pitfalls](docs/pitfalls.md#privacy-and-licensing).
 
 Links into TB371FC-6.12 point at `main`.
+
+## Licence
+
+Everything in this repository is our own work and is **AGPL-3.0-only**, see [LICENSE](LICENSE). There is no kernel code here: kernel patches, drivers and device trees are in the kernel repositories and stay under the GPL-2.0. The packages that `rootfs/fedora/build.sh` installs, and the hardware overlay from TB371FC-6.12, keep their own licences.

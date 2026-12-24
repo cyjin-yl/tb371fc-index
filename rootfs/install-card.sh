@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: AGPL-3.0-only
 # Partition a microSD card for the TB371FC boot menu and install a built root.
 #
 #   install-card.sh DEVICE BUILD_DIR

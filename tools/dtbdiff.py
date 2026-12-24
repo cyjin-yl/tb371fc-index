@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: AGPL-3.0-only
 """Compare two flattened device trees by meaning, not by phandle numbers.
 
     dtbdiff.py a.dtb b.dtb          # nodes and properties that differ

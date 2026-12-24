@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: AGPL-3.0-only
 # Build a Fedora root filesystem for the TB371FC boot menu.
 #
 #   build.sh OVERLAY_DIR OUT_DIR [LOCAL_DIR]

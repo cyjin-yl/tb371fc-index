@@ -1,4 +1,5 @@
 #!/bin/sh
+# SPDX-License-Identifier: AGPL-3.0-only
 # Leave a boot report on the card's exFAT partition, where Android and any other
 # system can read it. If tb371fc-linux/autotest exists, delete it and reboot
 # afterwards: unattended test boots then return to Android on their own.

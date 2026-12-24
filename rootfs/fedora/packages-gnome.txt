@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 # Minimal GNOME with the on-screen keyboard (built into GNOME Shell) and Firefox
 gdm
 gnome-shell
