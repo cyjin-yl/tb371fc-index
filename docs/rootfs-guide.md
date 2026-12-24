@@ -23,6 +23,7 @@ What a distribution should install and configure to run well on this tablet's ke
 | Clock | `chrony` | And `tb-rtc-offset` from the overlay: the RTC cannot be set |
 | Login | `systemd-pam`, a keyring (`gnome-keyring`) | No automatic login: the keyring then stays locked |
 | Fingerprint | `fprintd`, `fprintd-pam` | For later; [no backend yet](https://github.com/cyjin-yl/tb371fc-mainline/blob/main/docs/fingerprint.md) |
+| Vibration | `feedbackd` | With the udev rule from [`settings/haptics`](https://github.com/cyjin-yl/tb371fc-mainline/tree/main/settings/haptics); feedbackd takes only devices that a rule names |
 | **On-screen keyboard** | GNOME: nothing extra. KDE Plasma: `plasma-keyboard`. Phosh: its own | Needed as soon as the keyboard cover is off |
 | Chinese input | `ibus`, `ibus-libpinyin`, CJK fonts | GNOME's on-screen keyboard types through ibus |
 | Tools | `alsa-utils`, `libcamera-tools`, `btrfs-progs`, `exfatprogs` | For testing and for the card |
@@ -37,6 +38,7 @@ What a distribution should install and configure to run well on this tablet's ke
 | Brightness | one device in `/sys/class/backlight` | Both backlight chips follow it |
 | Battery, charger, pen charger | `/sys/class/power_supply` | UPower |
 | Refresh rate up to 144 Hz | DRM modes | Display settings |
+| Vibration motor | input device with force feedback (`FF_RUMBLE`) | feedbackd: `org.sigxcpu.Feedback` on D-Bus |
 | NPU | `/dev/accel/accel0`, group `render` | [npu.md](https://github.com/cyjin-yl/tb371fc-mainline/blob/main/docs/npu.md) |
 
 ## Settings
