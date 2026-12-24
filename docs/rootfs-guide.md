@@ -34,7 +34,7 @@ What a distribution should install and configure to run well on this tablet's ke
 | Part | Interface | What the desktop does with it |
 |---|---|---|
 | Keyboard cover off or on | input switch `SW_TABLET_MODE` | GNOME: touch mode, that is on-screen keyboard, automatic rotation and its switch in the quick settings |
-| Cover closed or open | input switch `SW_LID` (still from the service `tb-cover`) | logind, UPower |
+| Cover closed or open | input switch `SW_LID` from the kernel driver `qcom-ssc-lid` (mainline patches 0080 to 0082); it needs the sensor files and `hexagonrpcd-sdsp` | logind, UPower |
 | Rotation, light, compass | `iio-sensor-proxy` on D-Bus | Rotation, automatic brightness |
 | Brightness | one device in `/sys/class/backlight` | Both backlight chips follow it |
 | Battery, charger, pen charger | `/sys/class/power_supply` | UPower |
@@ -50,7 +50,7 @@ What a distribution should install and configure to run well on this tablet's ke
 - **Swap.** `zram-generator-defaults` with the distribution's settings (on the tablet since 2026-12-24). Remove the overlay's older `tb-zram`.
 - **Watchdog.** `RuntimeWatchdogSec=30s` in `/etc/systemd/system.conf.d/`: systemd feeds the hardware watchdog, and a hang ends in a restart. No feeder of your own.
 - **Frame pacing.** The settings in [`settings/pacing`](https://github.com/cyjin-yl/tb371fc-mainline/tree/main/settings/pacing) double the 1 % low of the GNOME desktop.
-- **Closing the cover must not suspend yet.** Waking by the cover is untested. Set `HandleLidSwitch=ignore` as `settings/sensors` does.
+- **Closing the cover must not suspend yet.** Waking by the cover is untested. Set `HandleLidSwitch=lock` as `settings/sensors` does: the session locks and GNOME switches the screen off and on. logind's default is suspend.
 - **SELinux off.** The kernels are built without it.
 
 ## Leave out

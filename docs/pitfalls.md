@@ -13,7 +13,7 @@ Each entry says what happened, why, and what to do. The details are in the linke
 
 - **Touch and pen must follow the panel** (DT `panel = <&panel>`, the panel-follower link). Otherwise they die after a blank, screen off or suspend, and stay dead until a reload. (`0036` patch)
 - **Pen reporting depends on the refresh rate.** Android keeps the pen working at every rate, so the kernel handles the rate/pen interplay. A user-space daemon reacting late made the pen stop until much later; that state machine belongs in the kernel. (`0037`, `0038`; `docs/research/nt36523-pen-protocol-20261216.md`)
-- **Touch calibration matrix**: one `LIBINPUT_CALIBRATION_MATRIX` udev rule (`rootfs/peripherals-overlay/etc/udev/rules.d/90-tb371fc-touch.rules`). The boot menu reuses the same file instead of copying numbers.
+- **Touch axes**: from mainline patch 0079 on the driver turns them itself (`touchscreen-swapped-x-y`, `touchscreen-inverted-x`), and a matrix on top would turn them twice. Kernel and boot menu must match: use `patches/tb-bootmenu` of tb371fc-mainline. For older kernels: one `LIBINPUT_CALIBRATION_MATRIX` udev rule (`rootfs/peripherals-overlay/etc/udev/rules.d/90-tb371fc-touch.rules`). The boot menu reuses the same file instead of copying numbers.
 
 ## Power, keys, lid
 
@@ -21,7 +21,7 @@ Each entry says what happened, why, and what to do. The details are in the linke
 - **"Charging" flickered in GNOME** while the battery charged. The gauge's discharge flag follows the momentary current. Take the charge state from the charger instead (`0041`).
 - **GDM automatic login keeps the keyring locked.** GDM never sees the password, so programs cannot reach their stored passwords. For tests without a login, use lingering user units and a Wi-Fi password stored for the system (2026-12-24).
 - **The power key's behaviour is not in a fresh root.** On the 6.12 root it was set by hand: GNOME's `power-button-action` = `nothing` in the user's dconf, plus the `tb-powerkey` user service (short press toggles the screen). A newly built Fedora root has neither: `build.sh` enables only system units (`etc/systemd/system/tb-*`), not user units (`etc/systemd/user/`, which need `systemctl --global enable`), and a per-user gsettings value is never in the image. Put a desktop default into the image (a `glib-2.0/schemas/*.gschema.override` or a dconf system db), not into one user's settings.
-- **The SoC sees no lid switch.** The keyboard cover's magnet is seen through the hall/proximity sensors, which sit behind the sensor DSP (SLPI). `tb-sensors` turns the hall sensor into one. Whether the cover is attached is a different signal, from the cover's own controller.
+- **The SoC sees no lid switch.** The keyboard cover's magnet is seen through the hall/proximity sensors, which sit behind the sensor DSP (SLPI). The kernel driver `qcom-ssc-lid` (mainline patch 0081) asks the DSP and reports `SW_LID`. Whether the cover is attached is a different signal, from the cover's own controller.
 
 ## Clocks, power domains, NPU
 
