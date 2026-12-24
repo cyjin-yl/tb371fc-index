@@ -64,6 +64,6 @@ What a distribution should install and configure to run well on this tablet's ke
 
 1. `systemctl --failed` is empty, and `journalctl -k -p warning -b` has only a handful of lines.
 2. With the cover off: the login screen and a text field bring up the keyboard, the picture turns, the rotation switch is in the quick settings.
-3. `wpctl status` shows one speaker and one microphone device with their profile, not "Pro Audio".
+3. `wpctl status` shows one speaker and one microphone device with their profile, not "Pro Audio". `tools/mic-selftest.py` of tb371fc-mainline hears its tones with both microphones.
 4. `cam -l` as the desktop user lists both cameras.
 5. The image holds no serial number, address, Wi-Fi profile or key.
