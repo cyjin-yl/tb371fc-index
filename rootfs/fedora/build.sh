@@ -35,8 +35,8 @@ mkdir -p "$root"
 # --- packages ---------------------------------------------------------------
 mapfile -t pkgs < <(sed -e 's/#.*//' -e '/^\s*$/d' "$here"/packages-*.txt)
 # No kernel or bootloader: the menu's kernel and its modules are lent to the
-# root at boot. Fedora's zram-generator would duplicate the overlay's tb-zram.
-exclude='kernel,kernel-core,kernel-modules*,kernel-uki*,grub2*,shim*,zram-generator*'
+# root at boot.
+exclude='kernel,kernel-core,kernel-modules*,kernel-uki*,grub2*,shim*'
 dnf5 -y --installroot="$root" --use-host-config --releasever="$releasever" \
 	--setopt=install_weak_deps=False --setopt=skip_unavailable=True \
 	--exclude="$exclude" install "${pkgs[@]}" 2>&1 | tee "$stage/dnf.log"
@@ -61,6 +61,11 @@ printf '\n# TB371FC: the kernel comes from the boot menu (recovery_a); no AMD/NV
 # directory symlinks instead of replacing them
 merge() { tar -C "$1" -cf - . | tar -C "$root" -xf - --keep-directory-symlink --no-same-owner; }
 merge "$overlay"
+# The overlay is older than this kernel. These parts of it have a standard
+# replacement: Fedora's zram-generator, the address in the device tree, GNOME.
+for f in tb-zram tb-bt-address tb-powerkey; do
+	find "$root/etc/systemd" "$root/usr/local/bin" "$root/usr/local/sbin/" \( -name "$f" -o -name "$f.service" \) -delete
+done
 # distribution-independent pieces of this folder (boot report)
 merge "$here/../common"
 # the overlay's Firefox defaults are written for Debian's firefox-esr path

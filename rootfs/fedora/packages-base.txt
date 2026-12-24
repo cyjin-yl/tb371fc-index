@@ -13,6 +13,8 @@ btrfs-progs
 exfatprogs
 dosfstools
 e2fsprogs
+# compressed swap in RAM with Fedora's own settings
+zram-generator-defaults
 NetworkManager-wifi
 NetworkManager-bluetooth
 bluez

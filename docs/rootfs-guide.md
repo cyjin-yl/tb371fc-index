@@ -40,21 +40,23 @@ What a distribution should install and configure to run well on this tablet's ke
 | Battery, charger, pen charger | `/sys/class/power_supply` | UPower |
 | Refresh rate up to 144 Hz | DRM modes | Display settings |
 | Vibration motor | input device with force feedback (`FF_RUMBLE`) | feedbackd: `org.sigxcpu.Feedback` on D-Bus |
-| NPU | `/dev/accel/accel0`, group `render` | [npu.md](https://github.com/cyjin-yl/tb371fc-mainline/blob/main/docs/npu.md) |
+| NPU | `/dev/accel/accel0`; systemd's own udev rule gives access, no rule needed | [npu.md](https://github.com/cyjin-yl/tb371fc-mainline/blob/main/docs/npu.md) |
 
 ## Settings
 
 - **On-screen keyboard (GNOME).** Leave `org.gnome.desktop.a11y.applications screen-keyboard-enabled` at `false`. GNOME Shell 51 turns the keyboard on by itself while the tablet is in touch mode and the last input came from the touch screen. With `true` it also comes up with the cover on. Read in GNOME's source, not yet tried on the tablet. Programs that do not speak Wayland's text input, such as old X11 ones, do not call it up; swipe up from the bottom edge then.
 - **Login screen.** The on-screen keyboard must work there too, or nobody can log in with the cover off. GDM uses GNOME Shell, so it does. SDDM needs its virtual keyboard configured.
 - **Camera access.** Tag `SUBSYSTEM=="dma_heap"` with `uaccess`; do not put users into a group. Run `sudo tb-camera-files` once on the tablet for the colours.
-- **Swap.** Compressed RAM, half of the memory, zstd. `zram-generator` is the standard way; do not run it together with the overlay's `tb-zram`.
+- **Swap.** `zram-generator-defaults` with the distribution's settings (on the tablet since 2026-12-24). Remove the overlay's older `tb-zram`.
+- **Watchdog.** `RuntimeWatchdogSec=30s` in `/etc/systemd/system.conf.d/`: systemd feeds the hardware watchdog, and a hang ends in a restart. No feeder of your own.
 - **Frame pacing.** The settings in [`settings/pacing`](https://github.com/cyjin-yl/tb371fc-mainline/tree/main/settings/pacing) double the 1 % low of the GNOME desktop.
 - **Closing the cover must not suspend yet.** Waking by the cover is untested. Set `HandleLidSwitch=ignore` as `settings/sensors` does.
 - **SELinux off.** The kernels are built without it.
 
 ## Leave out
 
-- `tb-bt-address`: the address is in the device tree now. `tb-powerkey`: GNOME handles the key.
+- `tb-bt-address`: the address is in the device tree now. `tb-powerkey`: GNOME handles the key. `tb-zram`: see Swap.
+- Changed PAM files for the login. Keep GNOME's behaviour: its own fingerprint setting and the `authselect` feature are enough.
 - GPU stacks for other vendors (`rocm*`, `nvidia*`, `intel-*`).
 - Any use of `/dev/mem`, dumps of the fuses, or register maps of blocks that may be off: they can reset the tablet ([why](https://github.com/cyjin-yl/tb371fc-mainline/blob/main/docs/debugging.md#do-not-read-the-whole-qfprom)).
 
