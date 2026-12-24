@@ -22,7 +22,7 @@ What a distribution should install and configure to run well on this tablet's ke
 | Wi-Fi, Bluetooth | `NetworkManager-wifi`, `wpa_supplicant`, `bluez` | The boot image carries the Bluetooth address; no service needed |
 | Clock | `chrony` | And `tb-rtc-offset` from the overlay: the RTC cannot be set |
 | Login | `systemd-pam`, a keyring (`gnome-keyring`) | No automatic login: the keyring then stays locked |
-| Fingerprint | `fprintd`, `fprintd-pam` | For later; [no backend yet](https://github.com/cyjin-yl/tb371fc-mainline/blob/main/docs/fingerprint.md) |
+| Fingerprint | `fprintd`, `fprintd-pam`, and our `libfprint` | Build it with [`userspace/libfprint-tb371fc`](https://github.com/cyjin-yl/tb371fc-mainline/tree/main/userspace/libfprint-tb371fc). Not yet tested with a finger: do not switch on the login with it |
 | Vibration | `feedbackd` | With the udev rule from [`settings/haptics`](https://github.com/cyjin-yl/tb371fc-mainline/tree/main/settings/haptics); feedbackd takes only devices that a rule names |
 | "Device security" page | `fwupd`, rebuilt with the security checks | Optional. Fedora switches them off on ARM ([how](https://github.com/cyjin-yl/tb371fc-mainline/blob/main/docs/device-security.md)) |
 | **On-screen keyboard** | GNOME: nothing extra. KDE Plasma: `plasma-keyboard`. Phosh: its own | Needed as soon as the keyboard cover is off |
