@@ -1,6 +1,6 @@
 # Root filesystems for the TB371FC boot menu
 
-The boot menu in `recovery_a` ([tb-bootmenu](https://github.com/cyjin-yl/TB371FC-6.12/tree/main/tools/tb-bootmenu)) starts systems that live on the microSD card. The card works like a cartridge: swap the card and you swap the systems on offer, while the tablet's own settings stay in `recovery_a`. This folder builds such a system and lays out a card for it. Fedora 45 is the first; the same contract fits any distribution.
+The boot menu in `recovery_a` ([tb-bootmenu](https://github.com/cyjin-yl/tb371fc-mainline/tree/main/tools/tb-bootmenu)) starts systems that live on the microSD card. The card works like a cartridge: swap the card and you swap the systems on offer, while the tablet's own settings stay in `recovery_a`. This folder builds such a system and lays out a card for it. Fedora 45 is the first; the same contract fits any distribution.
 
 ## What the boot menu expects
 

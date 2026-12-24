@@ -13,7 +13,7 @@ Each entry says what happened, why, and what to do. The details are in the linke
 
 - **Touch and pen must follow the panel** (DT `panel = <&panel>`, the panel-follower link). Otherwise they die after a blank, screen off or suspend, and stay dead until a reload. (`0036` patch)
 - **Pen reporting depends on the refresh rate.** Android keeps the pen working at every rate, so the kernel handles the rate/pen interplay. A user-space daemon reacting late made the pen stop until much later; that state machine belongs in the kernel. (`0037`, `0038`; `docs/research/nt36523-pen-protocol-20261216.md`)
-- **Touch axes**: from mainline patch 0079 on the driver turns them itself (`touchscreen-swapped-x-y`, `touchscreen-inverted-x`), and a matrix on top would turn them twice. Kernel and boot menu must match: use `patches/tb-bootmenu` of tb371fc-mainline. For older kernels: one `LIBINPUT_CALIBRATION_MATRIX` udev rule (`rootfs/peripherals-overlay/etc/udev/rules.d/90-tb371fc-touch.rules`). The boot menu reuses the same file instead of copying numbers.
+- **Touch axes**: from mainline patch 0079 on the driver turns them itself (`touchscreen-swapped-x-y`, `touchscreen-inverted-x`), and a matrix on top would turn them twice. Kernel and boot menu must match: build the menu from `tools/tb-bootmenu` of the same tb371fc-mainline commit. For older kernels: one `LIBINPUT_CALIBRATION_MATRIX` udev rule (`rootfs/peripherals-overlay/etc/udev/rules.d/90-tb371fc-touch.rules`). The boot menu reuses the same file instead of copying numbers.
 
 ## Power, keys, lid
 

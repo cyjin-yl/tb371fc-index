@@ -29,7 +29,7 @@
 - **One start without a key press:** the menu reads `tb371fc-linux/bootmenu.once` on the card, deletes it, and starts what it names. [`tb-boot-next`](https://github.com/cyjin-yl/tb371fc-mainline/blob/main/tools/tb-boot-next.sh) checks the name, writes the file and restarts; `-s` only writes it, no argument lists the choices.
   - Fedora: `sudo tb-boot-next android`
   - Android, root shell: `sh /mnt/media_rw/*/tb371fc-linux/tools/tb-boot-next.sh fedora`
-- Source: [`tools/tb-bootmenu`](https://github.com/cyjin-yl/TB371FC-6.12/tree/main/tools/tb-bootmenu).
+- Source: [`tools/tb-bootmenu`](https://github.com/cyjin-yl/tb371fc-mainline/tree/main/tools/tb-bootmenu).
 
 ## Root filesystems
 
