@@ -50,8 +50,8 @@ What a distribution should install and configure to run well on this tablet's ke
 - **Swap.** `zram-generator-defaults` with the distribution's settings (on the tablet since 2026-12-24). Remove the overlay's older `tb-zram`.
 - **Watchdog.** `RuntimeWatchdogSec=30s` in `/etc/systemd/system.conf.d/`: systemd feeds the hardware watchdog, and a hang ends in a restart. No feeder of your own.
 - **Frame pacing.** The settings in [`settings/pacing`](https://github.com/cyjin-yl/tb371fc-mainline/tree/main/settings/pacing) double the 1 % low of the GNOME desktop.
-- **Closing the cover must not suspend yet.** Waking by the cover is untested. Set `HandleLidSwitch=lock` as `settings/sensors` does: the session locks and GNOME switches the screen off and on. logind's default is suspend.
-- **SELinux off.** The kernels are built without it.
+- **Closing the cover suspends on battery and locks with a charger.** `HandleLidSwitch=suspend`, `HandleLidSwitchExternalPower=lock`, as `settings/sensors` in tb371fc-mainline does. A message from the sensor DSP wakes the tablet (measured). Waking by the cover itself still needs a hand test.
+- **SELinux off for now.** The released kernels are built without it. A kernel with SELinux is being tested (branch of tb371fc-mainline, `docs/selinux.md`). Read the relabel trap in [pitfalls.md](pitfalls.md) before you start a root with such a kernel for the first time.
 
 ## Leave out
 
