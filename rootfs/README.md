@@ -46,7 +46,7 @@ Without a suitable host, use the prebuilt image: the `rootfs-fedora` workflow bu
 
 What goes in: `@core`, NetworkManager with Wi-Fi and Bluetooth, PipeWire with ALSA UCM, the Qualcomm remote-processor helpers (`qrtr`, `tqftpserv`; the protection-domain mapper is in the kernel), Mesa (freedreno and turnip), libcamera, CJK fonts, and a minimal GNOME (GNOME Shell has the on-screen keyboard built in) with Firefox. Edit `fedora/packages-*.txt` to change it. Names that the repositories don't have are listed in `out/missing.txt` rather than failing the build.
 
-The root is configured with: no kernel package, and dnf told never to install one (`excludepkgs` in `/etc/dnf/dnf.conf`); SELinux disabled, because the TB371FC kernels are built without it; the overlay's `tb-*` services enabled; SSH installed but disabled; the graphical target, with GNOME Initial Setup creating the first user on first boot.
+The root is configured with: no kernel package, and dnf told never to install one (`excludepkgs` in `/etc/dnf/dnf.conf`); SELinux disabled, because the kernels in the releases are built without it (how to switch it on with a newer kernel: [selinux.md](https://github.com/cyjin-yl/tb371fc-mainline/blob/main/docs/selinux.md)); the overlay's `tb-*` services enabled; SSH installed but disabled; the graphical target, with GNOME Initial Setup creating the first user on first boot.
 
 `build.sh OVERLAY OUT LOCAL_DIR` copies `LOCAL_DIR` over the root last, for things that must not be in a public image: your SSH key, a Wi-Fi profile, firmware extracted from your tablet. Don't publish an image built with it.
 

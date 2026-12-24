@@ -83,7 +83,7 @@ PARTLABEL=fedora-root  /  btrfs  subvol=root,noatime,compress=zstd:1,x-systemd.g
 F
 mkdir -p "$root/mnt/sd"
 echo tb371fc > "$root/etc/hostname"
-# the TB371FC kernels are built without SELinux
+# the kernels in the releases are built without SELinux; with a newer one see docs/selinux.md in tb371fc-mainline
 sed -i 's/^SELINUX=.*/SELINUX=disabled/' "$root/etc/selinux/config" 2>/dev/null || true
 
 enable=(NetworkManager bluetooth chronyd tqftpserv gdm)
