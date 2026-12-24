@@ -125,3 +125,8 @@ The XNU image linked with Apple's corecrypto is not published.
 ## Never benchmark writes on the whole card
 
 On 2026-12-23 a random-write test on `/dev/mmcblk0` destroyed the boot partition while the system ran; the next boot offered only Android. Test writes on a file. Recognising and repairing it: [debugging.md](https://github.com/cyjin-yl/tb371fc-mainline/blob/main/docs/debugging.md#boot-menu-shows-only-android-the-cards-boot-partition-is-damaged).
+
+## Calls into the secure world
+
+- **Go through `qcom_scm`, never `arm_smccc_smc()` directly.** A call can return 1, "interrupted", and has to be resumed. A test that dropped one hung the whole tablet on 2026-12-24.
+- **Give an image more shared memory than its size.** Loading a secure program from a SHM bridge that ends with the image is refused with -2 and second value -47; with 2 to 4 MB more it loads ([fingerprint.md](https://github.com/cyjin-yl/tb371fc-mainline/blob/main/docs/fingerprint.md)).
