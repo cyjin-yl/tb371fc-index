@@ -9,6 +9,7 @@ This is the entry point for the Lenovo **TB371FC** port (Xiaoxin Pad Pro 12.7, 2
 | [tb371fc-mainline](https://github.com/cyjin-yl/tb371fc-mainline) | **Current line.** The port on the newest mainline LTS kernel (7.3.y now, rebased to the 2026 LTS when it is named). Everything 6.12 does, plus the NPU. |
 | [TB371FC-6.12](https://github.com/cyjin-yl/TB371FC-6.12) | The Linux 6.12 port: working baseline, history and research notes, and the boot tooling until it moves. Kept as reference and is not deleted. |
 | [UniXNU-tb371fc](https://github.com/cyjin-yl/UniXNU-tb371fc) | UniXNU: macOS on XNU for this board, with Metal driving the Adreno 650 directly. |
+| [sosetta](https://github.com/cyjin-yl/sosetta) | Standalone pure-Rust A64 static/runtime translator, `dyld_shared_cache` trimmer/sealer (`cache-cut`/`cache-seal`) and decision-table builder for Snapdragon 870 (SM8250). |
 | [qemu-tb371fc](https://github.com/cyjin-yl/qemu-tb371fc) | QEMU machine model of the board, backed by real-device evidence. |
 | tb371fc-index (this one) | Shared knowledge: [hardware](docs/hardware.md), [toolchain](docs/toolchain.md), [device testing](docs/device-testing.md), [pitfalls](docs/pitfalls.md), [root filesystems for the boot menu](rootfs/README.md) (Fedora 45 builder and card installer), [guide for authors of root filesystems](docs/rootfs-guide.md). |
 
