@@ -31,7 +31,9 @@ Observed on the tablet on 2026-12-23 unless marked otherwise. Details are in [np
 - **Do not dump a regmap in debugfs while its block may be unpowered.** The tablet hung during a command that dumped the NPU clock controller and Q6SS registers with the NPU off, then reloaded the driver. Which of the two caused it is not isolated. Do neither; reboot to test a new clock driver.
 - **`qcom_scm_pas_supported()` returns 0 for every image on this TrustZone**, even for the ADSP and CDSP that are running. Do not use it as a check.
 - **Do not enable a device tree node that has no driver in the image** (from source, not measured). It keeps `sync_state` of its interconnects and power domains from running, so the boot votes stay.
-- **XNU's timer must use GIC Group 1 on this board** (from source and QEMU, not run on the tablet). Group 0 belongs to EL3, so a Group 0 FIQ would never arrive.
+- **QEMU has no caches: it cannot show a missing cache clean.** A second processor starts with its caches off. Under XNU it read a stale page-table address, and only the tablet stopped there. The same holds for any device that reads memory without snooping. Look for the clean in the source before the first run on the tablet.
+- **A cut dyld shared cache can empty Objective-C protocols.** The cache has one canonical definition of each protocol, in any one image. When that image is cut, the protocol has no methods for all others, and a program ends with `unrecognized selector`. See UniXNU's `ROUTE_A_MACOS_METAL_BUNDLE.md`, "A protocol without methods".
+- **XNU's timer must use GIC Group 1 on this board** (confirmed on the tablet, 2026-12-30). Group 0 belongs to EL3, so a Group 0 FIQ would never arrive.
 
 ## Boot images and `recovery_a`
 
