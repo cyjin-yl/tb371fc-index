@@ -1,13 +1,14 @@
 # For authors of root filesystems
 
-What a distribution should install and configure to run well on this tablet's kernel ([tb371fc-mainline](https://github.com/cyjin-yl/tb371fc-mainline)). How the boot menu finds a system on the card is in [rootfs/README.md](../rootfs/README.md), what goes wrong is in [pitfalls.md](pitfalls.md#root-filesystems). Package names are Fedora 45's. State of 2026-12-24.
+What a distribution should install and configure to run well on this tablet's kernel ([tb371fc-mainline](https://github.com/cyjin-yl/tb371fc-mainline)). How the boot menu finds a system on the card is in [rootfs/README.md](../rootfs/README.md), what goes wrong is in [pitfalls.md](pitfalls.md#root-filesystems). Package names are Fedora 45's. State of 2026-12-30.
 
 ## Rules
 
 1. **Install no kernel, boot loader or initramfs tools.** The boot menu's kernel lends its modules at `/usr/lib/modules/<release>` and its firmware at `/usr/lib/firmware/updates/<release>`. Exclude `kernel*`, `grub2*` and `shim*` in the package manager.
 2. **Use the kernel's standard interfaces; add no board script where one exists.** The table below has the signal for each part. If something needs a script, it is probably a missing driver: open an issue.
 3. **Publish no device files.** Sensor files, camera tables, the fingerprint program and NPU firmware come from the user's own tablet, on the tablet.
-4. **Keep recommended packages on.** A build without weak dependencies lost `systemd-pam`, and GDM stayed black.
+4. **Offer LVM as the default layout.** One volume per system and free space in the group, so that systems and the space for images can grow later. Install `lvm2` and name the root by `LABEL=` or `UUID=`. How, and which boot menu it needs: [rootfs/README.md](../rootfs/README.md#recommended-layout-lvm).
+5. **Keep recommended packages on.** A build without weak dependencies lost `systemd-pam`, and GDM stayed black.
 
 ## Packages
 
@@ -27,6 +28,7 @@ What a distribution should install and configure to run well on this tablet's ke
 | "Device security" page | `fwupd`, rebuilt with the security checks | Optional. Fedora switches them off on ARM ([how](https://github.com/cyjin-yl/tb371fc-mainline/blob/main/docs/device-security.md)) |
 | **On-screen keyboard** | GNOME: nothing extra. KDE Plasma: `plasma-keyboard`. Phosh: its own | Needed as soon as the keyboard cover is off |
 | Chinese input | `ibus`, `ibus-libpinyin`, CJK fonts | GNOME's on-screen keyboard types through ibus |
+| Root on a logical volume | `lvm2` | Its udev rules give the volume its links and its place in systemd |
 | Tools | `alsa-utils`, `libcamera-tools`, `btrfs-progs`, `exfatprogs` | For testing and for the card |
 
 ## Signals of the kernel

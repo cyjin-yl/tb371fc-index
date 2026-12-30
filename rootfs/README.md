@@ -6,8 +6,8 @@ The boot menu in `recovery_a` ([tb-bootmenu](https://github.com/cyjin-yl/tb371fc
 
 | Item | Requirement |
 |---|---|
-| Card partition 1 | exFAT, holding `tb371fc-linux/entries/*.conf` (one file per system), `tb371fc-linux/images/` (any Android boot or recovery image) and `tb371fc-linux/logs/` (written by the menu) |
-| Root partition | found by its entry's `root` line (`PARTLABEL=`, `UUID=`, `LABEL=` or a device); `rootfstype` and `rootflags` are passed to `mount` |
+| Card partition | exFAT, any number and size (menus before 2026-12-30: partition 1), holding `tb371fc-linux/entries/*.conf` (one file per system), `tb371fc-linux/images/` (any Android boot or recovery image) and `tb371fc-linux/logs/` (written by the menu) |
+| Root partition | found by its entry's `root` line (`LABEL=`, `UUID=`, `PARTLABEL=` or a device such as `/dev/VG/LV`): a logical volume, which we recommend, or a partition; `rootfstype` and `rootflags` are passed to `mount` |
 | `/sbin/init` | must exist in the root |
 | Kernel | none in the root. The menu's kernel keeps running, and its signed modules are mounted read-only at `/usr/lib/modules/<release>` from RAM, so a module on the card can never mismatch the kernel |
 | Firmware | the initramfs lends its device firmware read-only at `/usr/lib/firmware/updates/<release>`, the kernel's first search path. Everything else comes from the distribution's `linux-firmware` |
@@ -20,10 +20,28 @@ title       Fedora Linux 45
 sub         SD 卡 · btrfs
 kind        sd
 sort-key    10
-root        PARTLABEL=fedora-root
+root        LABEL=fedora-root
 rootfstype  btrfs
 rootflags   subvol=root,compress=zstd:1
 ```
+
+## Recommended layout: LVM
+
+Put the systems on logical volumes, and only the card partition outside:
+
+| Partition | Content |
+|---|---|
+| 1 `tb371fc-card` | exFAT, 32 GiB by default: entries, boot images, disk images (a macOS root for UniXNU is such a file), logs |
+| 2 `tb371fc-lvm` | volume group `tb371fc`: one volume per system, and free space |
+
+- **Why.** With fixed partitions every byte is given away on the first day, and the exFAT partition cannot grow, because the root starts right behind it. Free space in a volume group goes to whoever needs it later, while the system runs.
+- **Grow a system:** `sudo lvextend -L +20G tb371fc/fedora && sudo btrfs filesystem resize max /` (ext4: `lvextend -r`).
+- **Add a system:** `sudo lvcreate -n debian -L 40G tb371fc`, fill it, and add an entry with `root /dev/tb371fc/debian`.
+- **For your root:** install `lvm2` (its udev rules are needed), and name the root by `LABEL=` or `UUID=` in the entry and in `fstab`. Then the same image works on a volume and on a partition.
+- Use plain (linear) volumes. The boot menu cannot start a root on a thin pool, a cache or RAID.
+- **Requires a boot menu from 2026-12-30 or later** whose ramdisk was made with `LVM=` ([mkramdisk.sh](https://github.com/cyjin-yl/tb371fc-mainline/blob/main/tools/mkramdisk.sh)). With an older one use `LVM=0`.
+
+A card with the older layout keeps working; nothing has to be converted.
 
 ## Building
 
@@ -60,12 +78,12 @@ To debug a boot without changing the root, put files under `tb371fc-linux/run/` 
 
 ## Installing on a card
 
-`install-card.sh DEVICE OUT` erases the card, creates the two partitions (8 GiB exFAT `tb371fc-card`, the rest btrfs `fedora-root`), writes the image, grows it to the partition and puts the entry in place. Run it on any Linux with the card in a USB reader, or on Linux running on the tablet (the card is then `/dev/mmcblk0`).
+`install-card.sh DEVICE OUT` erases the card, creates the layout above, writes the image, grows it to its volume and puts the entry in place. `CARD_SIZE=64G` changes the size of the exFAT partition, `ROOT_SIZE=200G` that of the root (default: half of the volume group), and `LVM=0` makes partition 2 the root itself, for an older boot menu. Run it on any Linux with the card in a USB reader, or on Linux running on the tablet (the card is then `/dev/mmcblk0`).
 
 From the tablet's Android instead (root needed; this also erases the card):
 
 1. If Android uses the card as adopted storage or for apps, move everything off it first: Settings, Storage, the card, Format as portable; or `sm partition disk:179,0 public`.
-2. Partition with Android's own `sgdisk`, the same two partitions as above. Unmount the card first (`sm unmount`).
+2. Partition with Android's own `sgdisk`, an exFAT partition `tb371fc-card` of the size you want and a second one `fedora-root` for the rest (Android has no LVM tools, so this way gives the layout without LVM). Unmount the card first (`sm unmount`).
 3. Stream the image from a computer: `zstd -dc fedora-root.btrfs.zst | adb exec-in su -c 'dd of=/dev/block/mmcblk0p2 bs=4M'`.
 4. Format partition 1 as exFAT, and copy `fedora.conf` to `tb371fc-linux/entries/`. The first boot grows the btrfs filesystem to the partition (`x-systemd.growfs`).
 

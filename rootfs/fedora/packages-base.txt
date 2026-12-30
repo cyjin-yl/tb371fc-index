@@ -10,6 +10,8 @@
 systemd-pam
 sudo
 btrfs-progs
+# the root is on a logical volume by default; udev needs its rules
+lvm2
 exfatprogs
 dosfstools
 e2fsprogs

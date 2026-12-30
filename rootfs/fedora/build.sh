@@ -78,7 +78,8 @@ fi
 # --- system configuration ---------------------------------------------------
 cat > "$root/etc/fstab" <<'F'
 # The boot menu mounts / before switch_root; this line lets systemd remount and grow it.
-PARTLABEL=fedora-root  /  btrfs  subvol=root,noatime,compress=zstd:1,x-systemd.growfs  0 0
+# LABEL is the file system's own, so it holds for an LVM volume and for a partition.
+LABEL=fedora-root  /  btrfs  subvol=root,noatime,compress=zstd:1,x-systemd.growfs  0 0
 # The card's exFAT partition (tb371fc-linux/: boot entries, logs) is moved to /mnt/sd by the boot menu.
 F
 mkdir -p "$root/mnt/sd"
