@@ -61,10 +61,31 @@ data CRC counters stayed at zero. Mainline board patch 0098 applies
 the mask before initialisation. A loss of timing margin on the BH201
 link is a hypothesis. The error occurred before entering macOS.
 
+Three warm recovery restarts and two macOS v83 → recovery restarts
+then passed the same read and CRC checks with debug enabled. v83
+predates the UniXNU shutdown changes. The [recovery results and USB
+rules](https://github.com/cyjin-yl/tb371fc-mainline/blob/3315bfee9475a4ac3659375cdb7acc9352ae0d90/docs/debugging.md#recovery-and-com-checks)
+cover both serial USB identities used during these transitions.
+
 Record the previous OS, the first MMC error, `mmc0/ios`, `mmc0/err_stats`
 under debugfs and a known-file checksum after each restart. Inspect the
 card and host before trying a remount. Never rebind a live block device.
 Keep VMMC (card supply) distinct from VQMMC (signalling).
+
+## Wi-Fi falls off the network every 30 seconds
+
+On macOS 27.3 v83, `networksetup -listallhardwareports` reported
+Ethernet on `en1` and Wi-Fi on `en2`. The script in `out9` checked
+`en0` and retried association even with a working link. Check the
+hardware port, driver association and DHCP address independently.
+Avoid logging scan lists or network names.
+
+On 2027-01-02 the [updated Wi-Fi loop](https://github.com/cyjin-yl/UniXNU-tb371fc/blob/15068db2a10865a66fc70dd7269ce027880a2e22/package/MacRelay/README.md#wi-fi-selection-and-recovery)
+recovered from a disconnected state on the tablet. The driver recorded
+one link-up and no link-down events over the next eight minutes.
+Turning Wi-Fi off for nine seconds produced the expected link-down.
+After switching it back on, `en2` had a lease at the seven-second
+check and two HTTPS requests passed certificate verification.
 
 ## Android storage (before giving the SD card to Linux)
 

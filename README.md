@@ -18,6 +18,15 @@ Entry point for the **Lenovo TB371FC** (Xiaoxin Pad Pro 12.7, 2023; **Qualcomm S
 
 See the [fidelity matrix and Issue #1 handoff](docs/fidelity.md) for the QEMU, Windows and UniXNU merges through 2026-12-30. Other areas below retain the 2026-12-27 snapshot.
 
+**Tablet checks on 2027-01-02.** Linux 7.3.11 recovery with the rebuilt
+boot menu passed five [SDR50 warm restarts](docs/pitfalls.md#missing-microsd-after-a-warm-restart).
+On macOS 27.3 v83, the logged-in desktop passed the local file Keychain
+round trip and Adreno 650 compute and draw checks. The
+[Wi-Fi loop](docs/pitfalls.md#wi-fi-falls-off-the-network-every-30-seconds)
+recovered after a radio power cycle. Apple Account sign-in, unattended
+desktop startup and sustained visible frame rates remain open.
+See the [device handoff](https://github.com/cyjin-yl/UniXNU-tb371fc/blob/15068db2a10865a66fc70dd7269ce027880a2e22/docs/ROUTE_A_FULL_ROOT_HANDOFF.md).
+
 **Downloads:** prebuilt kernels with modules, `tb-bootmenu`, and rebuilt Fedora packages live in [`tb371fc-mainline` releases](https://github.com/cyjin-yl/tb371fc-mainline/releases); a Fedora 45 rootfs tarball lives in [`tb371fc-index` releases](https://github.com/cyjin-yl/tb371fc-index/releases). Complete flashable boot images are never published because they include device-local vendor firmware.
 
 **Open work & issue trackers:** Linux/NPU/UEFI/upstream items are tracked in [`tb371fc-mainline` issues](https://github.com/cyjin-yl/tb371fc-mainline/issues) (`#14`–`#20`); macOS / UniXNU / QEMU progress is tracked in [`tb371fc-index#1`](https://github.com/cyjin-yl/tb371fc-index/issues/1). Track Windows bring-up in [tb371fc-windows issues](https://github.com/cyjin-yl/tb371fc-windows/issues).
