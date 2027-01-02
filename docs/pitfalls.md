@@ -46,6 +46,26 @@ Observed on the tablet on 2026-12-23 unless marked otherwise. Details are in [np
 - **The bootloader appends `androidboot.serialno`** and other identifiers to the cmdline. Never commit `/proc/cmdline`, raw dmesg or a cmdline read back from the device.
 - **Images that bundle the stock recovery or its DTB are device-local** (they carry the serial).
 
+## Missing microSD after a warm restart
+
+On 2027-01-02 an Android → Linux 7.3.11 recovery restart reached the
+SDHCI host at `8804000.mmc` but the SR256 failed with `-84 writing Cache
+Enable bit`. The following `-84 whilst initialising SD card` left no
+`mmcblk0`. A second probe at the same capabilities also failed. This
+sequence precedes filesystem discovery and the reading of `bootmenu.once`.
+
+With SDR104 and DDR50 masked, the same card negotiated SDR50, 100 MHz,
+four data lines and 1.8 V signalling. A read-only exFAT read of the
+38,699,008-byte v83 image matched its Android SHA-256. The command and
+data CRC counters stayed at zero. Mainline board patch 0098 applies
+the mask before initialisation. A loss of timing margin on the BH201
+link is a hypothesis. The error occurred before entering macOS.
+
+Record the previous OS, the first MMC error, `mmc0/ios`, `mmc0/err_stats`
+under debugfs and a known-file checksum after each restart. Inspect the
+card and host before trying a remount. Never rebind a live block device.
+Keep VMMC (card supply) distinct from VQMMC (signalling).
+
 ## Android storage (before giving the SD card to Linux)
 
 - **Adopted SD storage cannot be read from Linux.** It is dm-crypt plus fscrypt v2 with hardware-wrapped keys bound to the TEE and the lock-screen credential. Export data from the running, unlocked Android.
